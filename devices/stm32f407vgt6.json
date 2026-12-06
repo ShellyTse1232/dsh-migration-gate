@@ -1,0 +1,269 @@
+{
+  "device": "STM32F407VGT6",
+  "identity": {
+    "lcsc": "C12345",
+    "title": "STM32F407VGT6",
+    "description": "ARM Cortex-M4 32-bit MCU+FPU, 210 DMIPS, 1024 kB Flash, 192 kB Internal RAM, 82 IOs, 100-pin LQFP, -40 to 85 degC, Tray",
+    "package": "100-pin LQFP",
+    "vendor": "STMicroelectronics",
+    "source": "https://easyeda.com/api/products/C12345/components",
+    "source_page": "https://www.lcsc.com/product-detail/C12345.html",
+    "fetched_at": "2026-12-06T00:09:59+08:00"
+  },
+  "memory": {
+    "flash": {
+      "size_bytes": 1048576,
+      "source": "library.description"
+    },
+    "regions": [
+      {
+        "name": "SRAM1",
+        "start": "0x20000000",
+        "size_bytes": 114688
+      },
+      {
+        "name": "SRAM2",
+        "start": "0x2001C000",
+        "size_bytes": 16384
+      },
+      {
+        "name": "CCM",
+        "start": "0x10000000",
+        "size_bytes": 65536
+      }
+    ],
+    "ram_total": {
+      "size_bytes": 196608,
+      "source": "library.description"
+    },
+    "regions_source": "RM0090 Rev 15 p.59（SRAM1 112 KB / SRAM2 16 KB）与 p.68（地址 0x2000 0000 / 0x1000 0000）、p.62（CCM 64 KB）",
+    "capacity_source": {
+      "kind": "public_library",
+      "url": "https://easyeda.com/api/products/C12345/components",
+      "field": "result.description",
+      "fetched_at": "2026-12-06T00:09:59+08:00",
+      "verified_by": "public_library_record",
+      "note": "容量取自立创/立创商城器件库的商品描述，可随时用 tools/fetch_device.py 重拉核对。"
+    },
+    "capacity_verified": true,
+    "regions_verified": true
+  },
+  "vendor": "STMicroelectronics",
+  "source": {
+    "kind": "manual",
+    "datasheet": "DS8626 Rev 8 (DocID022152), September 2016",
+    "reference_manual": "RM0090 Rev 15 (DocID018909), July 2017",
+    "verified": true,
+    "verified_at": "2026-12-06T19:40:00+08:00",
+    "verified_by": "dsh-agent（逐条摘录原文并记录页码）",
+    "note": "全部被 clock_tree / fw_size 消费的常数都已对照手册原文核对；每条证据在 verification 里带页码与引文。容量另见 memory.capacity_source（公开器件库）。",
+    "documents_local": [
+      "research/manuals/DS8626_STM32F407ZGT6.pdf（不入库，见 docs/DEVICE-VERIFICATION.md 的获取方式）",
+      "research/manuals/RM0090.pdf（同上）"
+    ],
+    "verification": [
+      {
+        "field": "sysclk_max_hz",
+        "value": 168000000,
+        "doc": "DS8626 Rev 8",
+        "table": "Table 14 General operating conditions",
+        "page": 79,
+        "quote": "fHCLK Internal AHB clock frequency … VOS bit in PWR_CR register = 1  0 - 168 MHz"
+      },
+      {
+        "field": "hclk_max_hz",
+        "value": 168000000,
+        "doc": "RM0090 Rev 15",
+        "page": 217,
+        "quote": "The maximum frequency of the AHB domain is 168 MHz."
+      },
+      {
+        "field": "apb1_max_hz",
+        "value": 42000000,
+        "doc": "DS8626 Rev 8",
+        "table": "Table 14",
+        "page": 79,
+        "quote": "fPCLK1 Internal APB1 clock frequency - 0 - 42 MHz"
+      },
+      {
+        "field": "apb2_max_hz",
+        "value": 84000000,
+        "doc": "DS8626 Rev 8",
+        "table": "Table 14",
+        "page": 79,
+        "quote": "fPCLK2 Internal APB2 clock frequency - 0 - 84 MHz"
+      },
+      {
+        "field": "pll_vco_in_min_hz / pll_vco_in_max_hz",
+        "value": "1000000 / 2000000",
+        "doc": "RM0090 Rev 15",
+        "page": 227,
+        "quote": "Caution: The software has to set these bits correctly to ensure that the VCO input frequency ranges from 1 to 2 MHz."
+      },
+      {
+        "field": "pll_vco_out_min_hz / pll_vco_out_max_hz",
+        "value": "100000000 / 432000000",
+        "doc": "RM0090 Rev 15",
+        "page": 227,
+        "quote": "Caution: The software has to set these bits correctly to ensure that the VCO output frequency is between 100 and 432 MHz."
+      },
+      {
+        "field": "pll_m_min / pll_m_max",
+        "value": "2 / 63",
+        "doc": "RM0090 Rev 15",
+        "page": 227,
+        "quote": "VCO input frequency = PLL input clock frequency / PLLM with 2 ≤ PLLM ≤ 63"
+      },
+      {
+        "field": "pll_n_min / pll_n_max",
+        "value": "50 / 432",
+        "doc": "RM0090 Rev 15",
+        "page": 227,
+        "quote": "VCO output frequency = VCO input frequency × PLLN with 50 ≤ PLLN ≤ 432"
+      },
+      {
+        "field": "pll_p_allowed",
+        "value": [
+          2,
+          4,
+          6,
+          8
+        ],
+        "doc": "RM0090 Rev 15",
+        "page": 227,
+        "quote": "PLL output clock frequency = VCO frequency / PLLP with PLLP = 2, 4, 6, or 8"
+      },
+      {
+        "field": "pll_q_min / pll_q_max",
+        "value": "2 / 15",
+        "doc": "RM0090 Rev 15",
+        "page": 226,
+        "quote": "USB OTG FS clock frequency = VCO frequency / PLLQ with 2 ≤ PLLQ ≤ 15"
+      },
+      {
+        "field": "pll48_target_hz",
+        "value": 48000000,
+        "doc": "RM0090 Rev 15",
+        "page": 226,
+        "quote": "Caution: The USB OTG FS requires a 48 MHz clock to work correctly."
+      },
+      {
+        "field": "hsi_hz",
+        "value": 16000000,
+        "doc": "RM0090 Rev 15",
+        "page": 218,
+        "quote": "The HSI clock signal is generated from an internal 16 MHz RC oscillator"
+      },
+      {
+        "field": "hse_min_hz / hse_max_hz",
+        "value": "4000000 / 26000000",
+        "doc": "DS8626 Rev 8",
+        "page": 101,
+        "quote": "The high-speed external (HSE) clock can be supplied with a 4 to 26 MHz crystal/ceramic resonator oscillator."
+      },
+      {
+        "field": "ahb_prescalers",
+        "value": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          64,
+          128,
+          256,
+          512
+        ],
+        "doc": "RM0090 Rev 15",
+        "page": 230,
+        "quote": "HPRE: /1, /2, /4, /8, /16, /64, /128, /256, /512（注意：没有 /32）"
+      },
+      {
+        "field": "apb1_prescalers / apb2_prescalers",
+        "value": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ],
+        "doc": "RM0090 Rev 15",
+        "page": 229,
+        "quote": "PPRE1/PPRE2: AHB clock not divided, divided by 2, 4, 8, 16；并注明不得超 42 / 84 MHz"
+      },
+      {
+        "field": "memory.regions",
+        "value": "SRAM1 112 KB @0x2000 0000 / SRAM2 16 KB / CCM 64 KB @0x1000 0000",
+        "doc": "RM0090 Rev 15",
+        "page": 59,
+        "quote": "Main internal SRAM1 (112 KB) – Auxiliary internal SRAM2 (16 KB)；CCM 见 p.62/68"
+      }
+    ],
+    "design_notes": {
+      "pll48_tolerance_hz": "4800 Hz（±100 ppm）是本项目的设计容差，不是芯片常数。USB FS 规范本身允许 ±0.25%，这里取更严的值。"
+    }
+  },
+  "clock": {
+    "hsi_hz": 16000000,
+    "hse_min_hz": 4000000,
+    "hse_max_hz": 26000000,
+    "sysclk_max_hz": 168000000,
+    "hclk_max_hz": 168000000,
+    "apb1_max_hz": 42000000,
+    "apb2_max_hz": 84000000,
+    "pll_vco_in_min_hz": 1000000,
+    "pll_vco_in_max_hz": 2000000,
+    "pll_vco_out_min_hz": 100000000,
+    "pll_vco_out_max_hz": 432000000,
+    "pll_m_min": 2,
+    "pll_m_max": 63,
+    "pll_n_min": 50,
+    "pll_n_max": 432,
+    "pll_p_allowed": [
+      2,
+      4,
+      6,
+      8
+    ],
+    "pll_q_min": 2,
+    "pll_q_max": 15,
+    "pll48_target_hz": 48000000,
+    "pll48_tolerance_hz": 4800,
+    "ahb_prescalers": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      64,
+      128,
+      256,
+      512
+    ],
+    "apb1_prescalers": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "apb2_prescalers": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ]
+  },
+  "can": {
+    "bus": "APB1",
+    "clock_max_hz": 42000000,
+    "prescaler_min": 1,
+    "prescaler_max": 1024,
+    "bs1_min_tq": 1,
+    "bs1_max_tq": 16,
+    "bs2_min_tq": 1,
+    "bs2_max_tq": 8,
+    "sjw_max_tq": 4
+  }
+}

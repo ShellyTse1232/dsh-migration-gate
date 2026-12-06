@@ -1,0 +1,40 @@
+{
+  "device": "STM32F103C8T6",
+  "identity": {
+    "lcsc": "C8734",
+    "title": "STM32F103C8T6",
+    "description": "ARM Cortex-M3 32-bit MCU, 64 KB Flash, 20 KB Internal RAM, 37 IOs, 48-pin LQFP, -40 to 85 degC, Tray",
+    "package": "48-pin LQFP",
+    "vendor": "STMicroelectronics",
+    "source": "https://easyeda.com/api/products/C8734/components",
+    "source_page": "https://www.lcsc.com/product-detail/C8734.html",
+    "fetched_at": "2026-12-06T00:09:50+08:00"
+  },
+  "memory": {
+    "flash": {
+      "size_bytes": 65536,
+      "source": "library.description"
+    },
+    "ram_total": {
+      "size_bytes": 20480,
+      "source": "library.description"
+    },
+    "capacity_source": {
+      "kind": "public_library",
+      "url": "https://easyeda.com/api/products/C8734/components",
+      "field": "result.description",
+      "fetched_at": "2026-12-06T00:09:50+08:00",
+      "verified_by": "public_library_record",
+      "note": "容量取自立创/立创商城器件库的商品描述，可随时用 tools/fetch_device.py 重拉核对。"
+    },
+    "capacity_verified": true
+  },
+  "source": {
+    "kind": "public_library",
+    "datasheet": null,
+    "reference_manual": null,
+    "revision": null,
+    "verified": false,
+    "note": "只有身份与容量来自公开库；时钟上限（PLL/总线）尚未录入，因此 clock 段缺失，clock_tree 会直接报 PENDING 而不是套用 F4 的参数。"
+  }
+}
