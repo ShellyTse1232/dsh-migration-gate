@@ -1,0 +1,44 @@
+{
+  "verdict": "FAIL",
+  "constraints": "D:\\EDA\\dsh-migration-gate\\cases\\case_c_size\\constraints.json",
+  "old_device": "D:\\EDA\\dsh-migration-gate\\cases\\case_c_size\\old_device.json",
+  "elf": "D:\\EDA\\dsh-migration-gate\\cases\\case_c_size\\fw.elf",
+  "device_file": "D:\\EDA\\dsh-migration-gate\\devices\\stm32f103c8t6.json",
+  "stages": [
+    {
+      "stage": "型号一致性",
+      "verdict": "PENDING",
+      "summary": "型号一致，但未经手册核实",
+      "detail": [
+        "目标型号 = STM32F103C8T6",
+        "工程实际 = STM32F103C8T6"
+      ],
+      "reasons": [
+        "target_mcu_model.verified=false"
+      ]
+    },
+    {
+      "stage": "时钟与 CAN 位时序",
+      "verdict": "PENDING",
+      "summary": "无法计算",
+      "detail": [],
+      "reasons": [
+        "器件文件没有 clock 段（时钟上限未收录），无法校验"
+      ]
+    },
+    {
+      "stage": "固件体积",
+      "verdict": "FAIL",
+      "summary": "已测量",
+      "detail": [
+        "Flash 已用 94140 B / 容量 65536 B",
+        "RAM   已用 7924 B / 容量 20480 B"
+      ],
+      "reasons": [
+        "Flash 超限：94140 > 65536 字节（超 28604）",
+        "3 个段落在未登记的内存区域，已计入 RAM 合计但无法归区：.stack@0x20000000, .data@0x20001000, .bss@0x20001170",
+        "栈与堆不在 ELF 内，本测量不含它们；请在 memory_budget 里单独给预算。"
+      ]
+    }
+  ]
+}

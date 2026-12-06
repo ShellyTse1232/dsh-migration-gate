@@ -1,0 +1,73 @@
+{
+  "raw_text": "{\"summary\":\"体积门禁已 FAIL（Flash 94140 > 65536 字节，超 28604 字节），型号一致性与时钟/CAN 位时序仍为 PENDING；本次改版卡在固件体积超限，需先裁剪固件并补齐时钟与器件核实证据。\",\"blocking\":[{\"stage\":\"固件体积\",\"verdict\":\"FAIL\",\"why\":\"fw_size 从 cases/case_c_size/fw.elf 实测 Flash 94140 字节，超出 65536 字节容量 28604 字节；另有 .stack@0x20000000、.data@0x20001000、.bss@0x20001170 三个段落在未登记内存区域，RAM 合计无法归区；栈与堆不在 ELF 内，未纳入测量。\"},{\"stage\":\"型号一致性\",\"verdict\":\"PENDING\",\"why\":\"目标器件与旧硬件均为 STM32F103C8T6 / LQFP48 / C8734，但 verified=false，未经手册核实，无法确认测的是同一颗芯片。\"},{\"stage\":\"时钟与 CAN 位时序\",\"verdict\":\"PENDING\",\"why\":\"器件文件 devices/stm32f103c8t6.json 没有 clock 段（时钟上限未收录），clock_tree 无法计算与校验，时钟需求各字段亦为空。\"}],\"actions\":[{\"id\":\"A1\",\"title\":\"裁剪固件使 Flash 回到容量内\",\"kind\":\"firmware\",\"detail\":\"针对 fw.elf 实测 94140 字节超出 65536 字节的 28604 字节缺口，裁剪或移除不需要的代码与数据（如未用外设驱动、调试字符串、冗余库），目标为 fw_size 实测 used ≤ 65536 且保留合理余量；不得以估算替代实测。\",\"verified_by\":\"fw_size\"},{\"id\":\"A2\",\"title\":\"补齐内存区域登记并单独给出栈堆预算\",\"kind\":\"constraint\",\"detail\":\"在器件/链接脚本中登记 .stack@0x20000000、.data@0x20001000、.bss@0x20001170 所在内存区域，使 RAM 合计可归区；并在 memory_budget 中单独填写 stack_bytes 与 heap_bytes 的 capacity/used，因为栈与堆不在 ELF 内、当前测量不含它们。\",\"verified_by\":\"fw_size\"},{\"id\":\"A3\",\"title\":\"补录器件 clock 段并完成时钟与 CAN 位时序校验\",\"kind\":\"constraint\",\"detail\":\"在 devices/stm32f103c8t6.json 中补录时钟上限等 clock 段信息，并填写时钟需求（sysclk_hz、hse_hz、hsi_hz、PLL 的 source/m/n/p/q、AHB/APB 分频、CAN 位时序参数），交由 clock_tree 计算校验，使该环节从 PENDING 转为可判定。\",\"verified_by\":\"clock_tree\"},{\"id\":\"A4\",\"title\":\"核实目标器件型号与容量\",\"kind\":\"hardware\",\"detail\":\"依据 STMicroelectronics 手册核实 STM32F103C8T6（LQFP48，LCSC C8734）的型号与 Flash 65536 / RAM 20480 容量，将目标器件 verified 置为 true，确认测量对象与旧硬件为同一颗芯片。\",\"verified_by\":\"manual\"}],\"next_checks\":[\"重跑 tools/fw_size.py 测量裁剪后的 cases/case_c_size/fw.elf，确认 Flash used ≤ 65536 且 RAM 各段可归区\",\"在 memory_budget 中补填 stack_bytes 与 heap_bytes 预算后重跑体积门禁\",\"补录 devices/stm32f103c8t6.json 的 clock 段并填写时钟需求，运行 clock_tree 校验时钟与 CAN 位时序\",\"按手册核实器件型号与容量，将目标器件 verified 置为 true\",\"全部补齐后重跑 gate，确认 verdict 由 FAIL/PENDING 转为 PASS\"]}",
+  "model": "deepseek/deepseek-flash",
+  "latency_ms": 3836,
+  "usage": {
+    "prompt_tokens": 1171,
+    "completion_tokens": 867,
+    "total_tokens": 2038,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 1171
+  },
+  "parsed": {
+    "summary": "体积门禁已 FAIL（Flash 94140 > 65536 字节，超 28604 字节），型号一致性与时钟/CAN 位时序仍为 PENDING；本次改版卡在固件体积超限，需先裁剪固件并补齐时钟与器件核实证据。",
+    "blocking": [
+      {
+        "stage": "固件体积",
+        "verdict": "FAIL",
+        "why": "fw_size 从 cases/case_c_size/fw.elf 实测 Flash 94140 字节，超出 65536 字节容量 28604 字节；另有 .stack@0x20000000、.data@0x20001000、.bss@0x20001170 三个段落在未登记内存区域，RAM 合计无法归区；栈与堆不在 ELF 内，未纳入测量。"
+      },
+      {
+        "stage": "型号一致性",
+        "verdict": "PENDING",
+        "why": "目标器件与旧硬件均为 STM32F103C8T6 / LQFP48 / C8734，但 verified=false，未经手册核实，无法确认测的是同一颗芯片。"
+      },
+      {
+        "stage": "时钟与 CAN 位时序",
+        "verdict": "PENDING",
+        "why": "器件文件 devices/stm32f103c8t6.json 没有 clock 段（时钟上限未收录），clock_tree 无法计算与校验，时钟需求各字段亦为空。"
+      }
+    ],
+    "actions": [
+      {
+        "id": "A1",
+        "title": "裁剪固件使 Flash 回到容量内",
+        "kind": "firmware",
+        "detail": "针对 fw.elf 实测 94140 字节超出 65536 字节的 28604 字节缺口，裁剪或移除不需要的代码与数据（如未用外设驱动、调试字符串、冗余库），目标为 fw_size 实测 used ≤ 65536 且保留合理余量；不得以估算替代实测。",
+        "verified_by": "fw_size"
+      },
+      {
+        "id": "A2",
+        "title": "补齐内存区域登记并单独给出栈堆预算",
+        "kind": "constraint",
+        "detail": "在器件/链接脚本中登记 .stack@0x20000000、.data@0x20001000、.bss@0x20001170 所在内存区域，使 RAM 合计可归区；并在 memory_budget 中单独填写 stack_bytes 与 heap_bytes 的 capacity/used，因为栈与堆不在 ELF 内、当前测量不含它们。",
+        "verified_by": "fw_size"
+      },
+      {
+        "id": "A3",
+        "title": "补录器件 clock 段并完成时钟与 CAN 位时序校验",
+        "kind": "constraint",
+        "detail": "在 devices/stm32f103c8t6.json 中补录时钟上限等 clock 段信息，并填写时钟需求（sysclk_hz、hse_hz、hsi_hz、PLL 的 source/m/n/p/q、AHB/APB 分频、CAN 位时序参数），交由 clock_tree 计算校验，使该环节从 PENDING 转为可判定。",
+        "verified_by": "clock_tree"
+      },
+      {
+        "id": "A4",
+        "title": "核实目标器件型号与容量",
+        "kind": "hardware",
+        "detail": "依据 STMicroelectronics 手册核实 STM32F103C8T6（LQFP48，LCSC C8734）的型号与 Flash 65536 / RAM 20480 容量，将目标器件 verified 置为 true，确认测量对象与旧硬件为同一颗芯片。",
+        "verified_by": "manual"
+      }
+    ],
+    "next_checks": [
+      "重跑 tools/fw_size.py 测量裁剪后的 cases/case_c_size/fw.elf，确认 Flash used ≤ 65536 且 RAM 各段可归区",
+      "在 memory_budget 中补填 stack_bytes 与 heap_bytes 预算后重跑体积门禁",
+      "补录 devices/stm32f103c8t6.json 的 clock 段并填写时钟需求，运行 clock_tree 校验时钟与 CAN 位时序",
+      "按手册核实器件型号与容量，将目标器件 verified 置为 true",
+      "全部补齐后重跑 gate，确认 verdict 由 FAIL/PENDING 转为 PASS"
+    ]
+  },
+  "record": "runs\\20261205T163938Z-case-c-size\\llm\\0001-deepseek.json"
+}

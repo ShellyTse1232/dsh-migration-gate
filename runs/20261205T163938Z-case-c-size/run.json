@@ -1,0 +1,26 @@
+{
+  "label": "case-c-size",
+  "created_at": "2026-12-05T16:39:38+00:00",
+  "cwd": "D:\\EDA\\dsh-migration-gate",
+  "python": "3.10.8",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "argv": [
+    "tools\\migrate.py",
+    "--constraints",
+    "cases\\case_c_size\\constraints.json",
+    "--old",
+    "cases\\case_c_size\\old_device.json",
+    "--elf",
+    "cases\\case_c_size\\fw.elf",
+    "--device",
+    "devices\\stm32f103c8t6.json",
+    "--run",
+    "runs",
+    "--label",
+    "case-c-size"
+  ],
+  "constraints": "D:\\EDA\\dsh-migration-gate\\cases\\case_c_size\\constraints.json",
+  "old": "D:\\EDA\\dsh-migration-gate\\cases\\case_c_size\\old_device.json",
+  "elf": "D:\\EDA\\dsh-migration-gate\\cases\\case_c_size\\fw.elf",
+  "device": "D:\\EDA\\dsh-migration-gate\\devices\\stm32f103c8t6.json"
+}

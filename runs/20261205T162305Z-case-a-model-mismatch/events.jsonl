@@ -1,0 +1,8 @@
+{"time": "2026-12-05T16:23:09+00:00", "kind": "llm", "data": {"role": "architect", "provider": "deepseek", "model": "deepseek-flash", "usage": {"prompt_tokens": 1005, "completion_tokens": 842, "total_tokens": 1847, "prompt_tokens_details": {"cached_tokens": 0}, "prompt_cache_hit_tokens": 0, "prompt_cache_miss_tokens": 1005}, "latency_ms": 3959, "record": "0001-deepseek.json"}}
+{"time": "2026-12-05T16:23:10+00:00", "kind": "llm", "data": {"role": "runner", "provider": "minimax", "model": "MiniMax-M2.7", "usage": {"input_tokens": 1514, "output_tokens": 80, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 186}, "latency_ms": 1244, "record": "0002-minimax.json"}}
+{"time": "2026-12-05T16:23:10+00:00", "kind": "tool", "data": {"name": "read_constraints", "verdict": null}}
+{"time": "2026-12-05T16:23:10+00:00", "kind": "tool", "data": {"name": "run_model_check", "verdict": "FAIL"}}
+{"time": "2026-12-05T16:23:10+00:00", "kind": "tool", "data": {"name": "run_clock_tree", "verdict": "PENDING"}}
+{"time": "2026-12-05T16:23:10+00:00", "kind": "tool", "data": {"name": "run_fw_size", "verdict": "PENDING"}}
+{"time": "2026-12-05T16:23:10+00:00", "kind": "tool", "data": {"name": "run_gate", "verdict": "FAIL"}}
+{"time": "2026-12-05T16:23:15+00:00", "kind": "llm", "data": {"role": "runner", "provider": "minimax", "model": "MiniMax-M2.7", "usage": {"input_tokens": 1630, "output_tokens": 721, "cache_creation_input_tokens": 0, "cache_read_input_tokens": 1700, "output_tokens_details": {"thinking_tokens": 2}}, "latency_ms": 4522, "record": "0003-minimax.json"}}

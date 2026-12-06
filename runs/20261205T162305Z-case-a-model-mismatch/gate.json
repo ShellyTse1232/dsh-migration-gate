@@ -1,0 +1,37 @@
+{
+  "verdict": "FAIL",
+  "constraints": "D:\\EDA\\dsh-migration-gate\\constraints.json",
+  "old_device": "D:\\EDA\\dsh-migration-gate\\cases\\case_a\\old_device.json",
+  "elf": null,
+  "device_file": "D:\\EDA\\dsh-migration-gate\\devices\\stm32f407vgt6.json",
+  "stages": [
+    {
+      "stage": "型号一致性",
+      "verdict": "FAIL",
+      "summary": "型号错配，阻断",
+      "detail": [
+        "目标型号 = STM32F407VGT6",
+        "工程实际 = STM32F103C8T6"
+      ],
+      "reasons": [
+        "STM32F103C8T6 ≠ STM32F407VGT6：数据源还停在旧芯片，后续计算无意义"
+      ]
+    },
+    {
+      "stage": "时钟与 CAN 位时序",
+      "verdict": "PENDING",
+      "skipped": true,
+      "summary": "前置型号校验失败，未执行",
+      "detail": [],
+      "reasons": []
+    },
+    {
+      "stage": "固件体积",
+      "verdict": "PENDING",
+      "skipped": true,
+      "summary": "前置型号校验失败，未执行",
+      "detail": [],
+      "reasons": []
+    }
+  ]
+}

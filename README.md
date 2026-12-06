@@ -1,0 +1,199 @@
+# dsh-migration-gate
+
+**硬件改版之后，固件还成立吗？** 这个仓库把这个问题变成可以被机器判定的东西：
+读真实 EDA 工程里的板级事实，用确定性工具核对型号、时钟、CAN 位时序和固件体积，
+输出 PASS / FAIL / PENDING，并且**在没有证据时拒绝放行**。
+
+它不是"AI 帮你估一下"。恰恰相反——它存在的意义是拦住那些"算得出但没人担保"的结论。
+
+---
+
+## 1. 三态语义（先看这个，再看别的）
+
+| 结论 | 含义 | 是否放行 |
+| --- | --- | --- |
+| `PASS` | 每条判据都由确定性工具或已核实的数据支撑，且全部通过 | 是 |
+| `FAIL` | 至少一条判据被证伪（型号错配、超限、位时序不可实现） | 否 |
+| `PENDING` | 缺输入或缺证据，无法判定 | **否**，且不得降级为 `PASS` |
+
+`PENDING` 与 `FAIL` 在放行上等价，区别只有归因：FAIL 是证伪，PENDING 是无知。
+**无知不能当作通过**——这是整个仓库的第一条纪律，也是所有设计取舍的来源。
+
+## 2. 四道判据
+
+| 判据 | 工具 | 它到底在算什么 |
+| --- | --- | --- |
+| 型号一致性 | `tools/gate.py` | 目标主控与工程实际主控是否同一颗；不一致直接阻断，不再往下算 |
+| 时钟树 | `tools/clock_tree.py` | PLL 反算、总线分频、VCO/总线上下限、PLL48 精度 |
+| CAN 位时序 | `tools/clock_tree.py` | 在给定 PCLK1 上反算 prescaler/BS1/BS2/SJW，按 87.5% 采样点排序 |
+| 固件体积 | `tools/fw_size.py` | 解析真实 ELF32，按"只读段+已加载可写段"口径算 Flash/RAM 占用 |
+
+模型不参与任何一条的计算——它们连算这些数的函数都调不到，只能读工具输出。
+
+## 3. 数据从哪来（这是本项目最较真的地方）
+
+| 数据 | 来源 | 核实级别 |
+| --- | --- | --- |
+| 板级事实（引脚↔网络、晶振） | **真实开源硬件工程**的 KiCad 原理图，见 `hardware/easyduino/PROVENANCE.md` | 源文件 SHA-256 可核对 |
+| 器件身份与容量 | 立创 / EasyEDA 器件库 API，`tools/fetch_device.py` 现拉，带 `source` 与 `fetched_at` | 有 URL 与时间戳 |
+| 容量（Flash/RAM 大小） | 公开器件库记录，带 URL、字段名、拉取时间 | `memory.capacity_verified`，够判体积 |
+| 引脚复用能力（这个脚能不能当 CAN1_TX） | ST 官方开放引脚数据（BSD-3-Clause），固定在 `devices/evidence/` | `tools/pin_check.py` 逐条核对，结论写进 constraints |
+| 芯片上限（总线频率、PLL 范围） | ST 数据手册 DS8626 Rev 8 与参考手册 RM0090 Rev 15，逐条摘录并记录页码 | `source.verification` 里 16 条证据，可核对 |
+| 固件体积 | 真实构建产物 ELF | 可重放（命令写在案例里） |
+
+**证据是分级的，不是一刀切。** 容量来自公开器件库（有 URL、有字段、有拉取时间）；芯片上限来自
+ST 手册原文（逐条摘录 + 页码）。两类证据可信度不同，所以分两个开关：体积门禁看
+`memory.capacity_verified`，时钟门禁看 `source.verified`。
+
+`devices/stm32f407vgt6.json` 的 `source.verification` 里有 16 条核对记录，每条带文档名、
+表号、页码和原文引文，例如：
+
+```
+field: apb1_max_hz   value: 42 MHz
+doc:   DS8626 Rev 8  table: Table 14  page: 79
+quote: fPCLK1 Internal APB1 clock frequency - 0 - 42 MHz
+```
+
+核对过程还抓到一个真实错误：AHB 预分频原本写成 1/2/4/8/16/**32**/64/128/256/512，
+而 RM0090 p.230 明确没有 /32。**验证不是走流程，它真能抓 bug。**
+
+**没有来源的东西一律标出来。** `source.verified=false` 时，工具照常算出全部数值、照常列出
+越界项，但**不会签发 PASS**。
+
+## 4. 真实开源工程：Easyduino Blue Pill
+
+`hardware/easyduino/` 下是导入的真实工程（不是本项目画的）：
+
+- 仓库 https://github.com/Hanqaqa/Easyduino ，许可证 CERN-OHL-P-2.0，提交 `53b14b6`
+- 文件 `STM32F103 Bluepill/Easyduino_STM32F103.kicad_sch`，227,708 字节
+- `tools/eda_import.py` 解析后，48 个引脚**全部**落到网络上：USB 在 PA11/PA12、调试在
+  PA13/PA14、8MHz 晶振接 PD0/PD1、电源与地齐全
+
+解析器不猜几何：不同作者画的符号，"引脚连接点"落在 `(at)` 还是 `(at)+length/2` 并不一致，
+所以它用图上的导线端点、结点、无连接标记做**实测校准**，并把选中的偏移量与命中数写进 `design.json`。
+所有路径都要求能在仓库内复现，不接受截图或转述。
+
+`tools/eda_import.py` 只报告图里有的东西：它**不**给引脚复用编号，也**不**给外设上限。
+这两类事实由别的来源补：复用能力来自 ST 官方引脚数据（`tools/pin_check.py`），AF 编号来自
+数据手册 Table 9（`devices/evidence/STM32F407VGTx.af-map.json`），芯片上限来自手册页码核对。
+三方拼接时每一条都带来源；缺哪一条，对应判据就是 PENDING。
+
+## 5. 四个可运行案例
+
+一条命令跑完并核对预期：
+
+```powershell
+python tools/run_cases.py
+```
+
+结果写进 `cases/ACCEPTANCE.md`。当前四个案例：
+
+| 案例 | 场景 | 预期 | 说明 |
+| --- | --- | --- | --- |
+| A 型号错配拦截 | 板子还停在 STM32F103C8T6，目标却声明为 STM32F407VGT6 | `FAIL` | 第一道判据直接阻断，时钟与体积两段标记「跳过」，不做无效计算 |
+| B 全链路通过 | 换成 STM32F407VGT6，HSE 8MHz（沿用原板晶振），USB 占 PA11/PA12，CAN 改走 PB8/PB9（AF9，Table 9）；固件是 `examples/f407_minimal` 编出的真实 F407 产物 | `PASS` | 168MHz 时钟树、500kbps 位时序（85.71%）、体积 352 B 全部通过；AF 编号与芯片上限都有页码来源 |
+| C 固件体积门禁 | Black Magic Probe 官方 native 固件（真实产品产物）放到 Blue Pill 的 64KB Flash 预算上 | `FAIL` | 实测 94,140 B，超出 28,604 B；体积门禁直接拦下，不允许进入烧录 |
+| D 固件放得下 | 同板同预算，换成 ST 官方 CubeF1 GPIO_IOToggle 的真实构建产物 | `PENDING`（体积判据 `PASS`） | 实测 3,216 B，余量 62,320 B——同一个门禁对另一份固件说行，它不能只会说不 |
+
+案例 B 的时钟输出（真实运行结果）：
+
+```
+源 HSE=8.000MHz → VCO 输入 1.000MHz → VCO 输出 336.000MHz → SYSCLK 168.000MHz
+PCLK1 42.000MHz (APB1) / PCLK2 84.000MHz (APB2) / PLL48 48.000MHz
+CAN 500000 bps @ 42.000MHz：prescaler=6 BS1=11 BS2=2 SJW=4 → 85.71% 采样点
+```
+
+在此之前它一直是 PENDING——数值全对，但器件常数没核对，拒绝担保。把 DS8626/RM0090 的原文逐条
+核完（16 条证据写进 `source.verification`）并补上真实固件之后，**同一套代码给出 PASS**。
+变的不是算法，是证据。
+
+## 6. 双模型分工（DeepSeek + MiniMax）
+
+`tools/model_router.py` 是一张写死的角色表，不是配置文件：
+
+| 角色 | 厂商 | 模型 | 职责 |
+| --- | --- | --- | --- |
+| `architect` | DeepSeek | deepseek-chat | 读约束与判定，产出迁移方案（严格 JSON） |
+| `runner` | MiniMax | MiniMax-M2.7 | 走工具调用循环，逐项核实，再写结论 |
+
+`tools/migrate.py` 把它们串起来：确定性判定 → architect 出方案 → runner 调工具核实并汇总 → 四段式报告。
+判决字段永远来自 `gate.py`，模型输出进不了 verdict。
+
+一次真实运行的记录（`runs/` 下逐次可查）：
+
+```
+runs/<时间戳>-<标签>/
+  run.json          这次跑的命令、时间、输入路径
+  llm/0001-deepseek.json   请求全文、响应全文、用量、耗时、prompt SHA-256
+  llm/0002-minimax.json    …
+  events.jsonl      工具调用与判定流水
+  REPORT.md         判决 → 方案 → 执行记录 → 复现命令
+```
+
+**为什么不用 `dsh-model-router`**：0.1.1 在本机 DSH 上会打断子代理委派，且不提供 MiniMax 路由
+（见第 9 节）。与其等插件修好，不如把路由做进流程——顺便让"哪一步用哪家模型"变成可 diff 的代码。
+
+## 7. 它还是一个 DSH Agent
+
+仓库自带 skill：`.dsh/skills/migration-gate/SKILL.md`。任何在这个目录启动的 DSH 会话都能直接调用它，
+里面写了什么时候该跑、什么时候该拒绝、以及三条不许破的规矩。
+
+DSH 侧的模型授权细节（为什么"已经在跑的会话"加不进 MiniMax、新会话怎么授权）写在这里：
+[docs/DSH-INTEGRATION.md](docs/DSH-INTEGRATION.md)。
+
+## 8. 复现
+
+```powershell
+# 一条命令验证整个仓库：单元测试 → 案例验收 → 双厂商连通性
+python tools/verify.py
+
+# 只跑确定性部分（不需要任何密钥，CI 友好）
+python tools/verify.py --skip-models
+```
+
+单项：
+
+```powershell
+python tools/gate.py --constraints cases/case_b_clock/constraints.json --old cases/case_b_clock/old_device.json
+python tools/clock_tree.py --constraints cases/case_b_clock/constraints.json
+python tools/migrate.py --constraints cases/case_b_clock/constraints.json --old cases/case_b_clock/old_device.json --run runs
+python tools/eda_import.py --sch hardware/easyduino/STM32F103_Bluepill.kicad_sch --out /tmp/design.json
+```
+
+退出码：`PASS=0 / FAIL=1 / PENDING=2`。Windows 控制台若中文乱码，先 `chcp 65001`。
+
+## 9. 已知限制（不藏着）
+
+1. **F407 的芯片上限已核实，F103 还没有。** F407 有 16 条带页码的核对记录；F103 器件文件没有
+   clock 段，所以案例 C/D 的时钟判据仍是 PENDING（不影响体积判据）。要补 F103，需要 RM0008。
+2. **栈与堆**：链接脚本若把它们预留成段（`.stack`、`._user_heap_stack` 等），`fw_size` 会测出来并单独报告；
+   没有预留段时才算测不到，需要在 `memory_budget` 里单独给预算。
+3. **KiCad 解析只处理单张图内的连接**。层次化设计的跨 sheet 网络（通过 sheet pin）尚未解析；
+   本仓库导入的 Blue Pill 是单图，128 条导线 + 89 个标签全部解析成功。
+4. **AF 映射只覆盖用到的引脚。** `devices/evidence/STM32F407VGTx.af-map.json` 只收录
+   PA11/PA12/PB8/PB9 四行的 Table 9 原文；要别的脚，得按同样方式抽取并记录页码。
+5. **器件证据清单见 [docs/DEVICE-VERIFICATION.md](docs/DEVICE-VERIFICATION.md)**：哪些常数已有官方数据、哪些还缺、怎么补。
+6. **工具链不进仓库。** 本地构建链路（xPack GCC 15.2.1 + ST 官方示例）已实测跑通，
+   步骤与踩坑记录在 [docs/BUILD.md](docs/BUILD.md)；案例 D 就是这条链路编出来的 ELF。
+
+## 10. 依赖核查结论（实测，不是推断）
+
+| 依赖 | 结论 |
+| --- | --- |
+| `dsh-embedded-kit` | npm 上不存在（404）。`clock_tree` / `fw_size` 由本仓库自行实现，纯标准库、有测试。 |
+| `easyeda-agent-dsh` | npm 上不存在（404）。没有现成的"读嘉立创工程"插件，所以本仓库走 KiCad 源文件解析这条路。 |
+| `dsh-model-router` | 0.1.1 可装但启用后打断子代理委派，且不提供 MiniMax 路由；已由 `tools/model_router.py` 取代。 |
+| 立创开源广场工程下载 | 需要嘉立创 EDA 专业版客户端（WebSocket 桥），本机未安装；因此没有走这条路。 |
+
+## 11. 目录
+
+```
+tools/            确定性工具 + 路由 + 编排 + 验收
+devices/          器件常数（带来源与 verified 开关）+ ST 官方引脚数据
+hardware/         导入的真实开源硬件工程（含许可证与出处）
+cases/            四个案例 + 自动生成的验收表
+runs/             带模型运行的可复现记录
+examples/         最小 F407 固件源码（案例 B 的产物由它编出）
+docs/             DSH 集成说明 / 本地构建链路 / 器件证据清单
+.dsh/skills/      项目自带 skill
+```

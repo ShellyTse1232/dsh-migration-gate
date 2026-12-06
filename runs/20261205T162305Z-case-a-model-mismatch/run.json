@@ -1,0 +1,22 @@
+{
+  "label": "case-a-model-mismatch",
+  "created_at": "2026-12-05T16:23:05+00:00",
+  "cwd": "D:\\EDA\\dsh-migration-gate",
+  "python": "3.10.8",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "argv": [
+    "tools\\migrate.py",
+    "--constraints",
+    "constraints.json",
+    "--old",
+    "cases\\case_a\\old_device.json",
+    "--run",
+    "runs",
+    "--label",
+    "case-a-model-mismatch"
+  ],
+  "constraints": "D:\\EDA\\dsh-migration-gate\\constraints.json",
+  "old": "D:\\EDA\\dsh-migration-gate\\cases\\case_a\\old_device.json",
+  "elf": "None",
+  "device": "D:\\EDA\\dsh-migration-gate\\devices\\stm32f407vgt6.json"
+}

@@ -1,0 +1,73 @@
+{
+  "raw_text": "{\"summary\":\"迁移被型号一致性门禁阻断：目标器件 STM32F407VGT6 未核实且数据源仍为旧芯片 STM32F103C8T6，时钟与固件体积两项门禁均未执行，当前不可放行。\",\"blocking\":[{\"stage\":\"型号一致性\",\"verdict\":\"FAIL\",\"why\":\"目标器件 part_number 为 EXAMPLE_UNVERIFIED 占位，source 与 datasheet_rev 为空，verified=false；旧硬件数据源仍指向 STM32F103C8T6（LCSC C8734），型号错配导致后续时钟与体积计算无有效输入。\"},{\"stage\":\"时钟与 CAN 位时序\",\"verdict\":\"PENDING\",\"why\":\"前置型号校验失败未执行；sysclk_hz、hse_hz、hsi_hz、PLL 参数、AHB/APB 分频及 CAN 500kbps 位时序（prescaler/bs1/bs2/sjw/采样点）全部为空，且要求由 clock_tree 从器件数据计算，人工填写无效。\"},{\"stage\":\"固件体积\",\"verdict\":\"PENDING\",\"why\":\"前置型号校验失败未执行；Flash/RAM/stack/heap 的 capacity 与 used 均为空，measured_from 与 measured_by 为空，未提供 fw_size 真实构建产物测量。\"}],\"actions\":[{\"id\":\"A1\",\"title\":\"锁定并核实目标器件数据源\",\"kind\":\"constraint\",\"detail\":\"确认 STM32F407VGT6（LQFP100）为最终目标型号，补齐 datasheet_rev 与官方 source，将 verified 置为 true、value_status 脱离 EXAMPLE_UNVERIFIED；同时把旧硬件数据源从 STM32F103C8T6 切换到目标器件数据，消除型号错配。\",\"verified_by\":\"gate\"},{\"id\":\"A2\",\"title\":\"用 clock_tree 生成时钟树与 CAN 位时序\",\"kind\":\"firmware\",\"detail\":\"基于核实后的 F407 器件数据，由 clock_tree 计算 sysclk_hz、HSE/HSI、PLL 的 M/N/P/Q、AHB/APB1/APB2 分频，以及 500kbps CAN 的 prescaler、bs1_tq、bs2_tq、sjw_tq、sample_point_pct，全部字段标注 computed_by=clock_tree，禁止人工填写。\",\"verified_by\":\"clock_tree\"},{\"id\":\"A3\",\"title\":\"按 F407 资源重定体积预算并实测\",\"kind\":\"firmware\",\"detail\":\"以 F407VGT6 的 Flash/RAM 容量为 capacity，用 fw_size 测量真实构建产物的 flash_bytes.used、ram_bytes.used、stack/heap 占用并计算 headroom，填写 measured_from 与 measured_by，verified 置 true。\",\"verified_by\":\"fw_size\"},{\"id\":\"A4\",\"title\":\"核对 LQFP100 封装与引脚迁移约束\",\"kind\":\"hardware\",\"detail\":\"旧件为 48-pin LQFP、新件为 LQFP100，需核对电源/地、晶振、CAN 收发器、调试口与启动模式引脚在新封装上的映射，形成引脚迁移约束清单，避免仅改型号而硬件连接不匹配。\",\"verified_by\":\"manual\"}],\"next_checks\":[\"补齐 STM32F407VGT6 的 datasheet_rev 与官方 source，并将 verified 置 true\",\"将旧硬件 device_ref 与数据源切换到目标器件，重跑型号一致性门禁\",\"在型号门禁 PASS 后运行 clock_tree，产出时钟树与 500kbps CAN 位时序\",\"在型号门禁 PASS 后运行 fw_size，产出 Flash/RAM/stack/heap 实测数据\",\"复核 LQFP48→LQFP100 引脚映射与电源、晶振、CAN、调试口连接\"]}",
+  "model": "deepseek/deepseek-flash",
+  "latency_ms": 3959,
+  "usage": {
+    "prompt_tokens": 1005,
+    "completion_tokens": 842,
+    "total_tokens": 1847,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "prompt_cache_hit_tokens": 0,
+    "prompt_cache_miss_tokens": 1005
+  },
+  "parsed": {
+    "summary": "迁移被型号一致性门禁阻断：目标器件 STM32F407VGT6 未核实且数据源仍为旧芯片 STM32F103C8T6，时钟与固件体积两项门禁均未执行，当前不可放行。",
+    "blocking": [
+      {
+        "stage": "型号一致性",
+        "verdict": "FAIL",
+        "why": "目标器件 part_number 为 EXAMPLE_UNVERIFIED 占位，source 与 datasheet_rev 为空，verified=false；旧硬件数据源仍指向 STM32F103C8T6（LCSC C8734），型号错配导致后续时钟与体积计算无有效输入。"
+      },
+      {
+        "stage": "时钟与 CAN 位时序",
+        "verdict": "PENDING",
+        "why": "前置型号校验失败未执行；sysclk_hz、hse_hz、hsi_hz、PLL 参数、AHB/APB 分频及 CAN 500kbps 位时序（prescaler/bs1/bs2/sjw/采样点）全部为空，且要求由 clock_tree 从器件数据计算，人工填写无效。"
+      },
+      {
+        "stage": "固件体积",
+        "verdict": "PENDING",
+        "why": "前置型号校验失败未执行；Flash/RAM/stack/heap 的 capacity 与 used 均为空，measured_from 与 measured_by 为空，未提供 fw_size 真实构建产物测量。"
+      }
+    ],
+    "actions": [
+      {
+        "id": "A1",
+        "title": "锁定并核实目标器件数据源",
+        "kind": "constraint",
+        "detail": "确认 STM32F407VGT6（LQFP100）为最终目标型号，补齐 datasheet_rev 与官方 source，将 verified 置为 true、value_status 脱离 EXAMPLE_UNVERIFIED；同时把旧硬件数据源从 STM32F103C8T6 切换到目标器件数据，消除型号错配。",
+        "verified_by": "gate"
+      },
+      {
+        "id": "A2",
+        "title": "用 clock_tree 生成时钟树与 CAN 位时序",
+        "kind": "firmware",
+        "detail": "基于核实后的 F407 器件数据，由 clock_tree 计算 sysclk_hz、HSE/HSI、PLL 的 M/N/P/Q、AHB/APB1/APB2 分频，以及 500kbps CAN 的 prescaler、bs1_tq、bs2_tq、sjw_tq、sample_point_pct，全部字段标注 computed_by=clock_tree，禁止人工填写。",
+        "verified_by": "clock_tree"
+      },
+      {
+        "id": "A3",
+        "title": "按 F407 资源重定体积预算并实测",
+        "kind": "firmware",
+        "detail": "以 F407VGT6 的 Flash/RAM 容量为 capacity，用 fw_size 测量真实构建产物的 flash_bytes.used、ram_bytes.used、stack/heap 占用并计算 headroom，填写 measured_from 与 measured_by，verified 置 true。",
+        "verified_by": "fw_size"
+      },
+      {
+        "id": "A4",
+        "title": "核对 LQFP100 封装与引脚迁移约束",
+        "kind": "hardware",
+        "detail": "旧件为 48-pin LQFP、新件为 LQFP100，需核对电源/地、晶振、CAN 收发器、调试口与启动模式引脚在新封装上的映射，形成引脚迁移约束清单，避免仅改型号而硬件连接不匹配。",
+        "verified_by": "manual"
+      }
+    ],
+    "next_checks": [
+      "补齐 STM32F407VGT6 的 datasheet_rev 与官方 source，并将 verified 置 true",
+      "将旧硬件 device_ref 与数据源切换到目标器件，重跑型号一致性门禁",
+      "在型号门禁 PASS 后运行 clock_tree，产出时钟树与 500kbps CAN 位时序",
+      "在型号门禁 PASS 后运行 fw_size，产出 Flash/RAM/stack/heap 实测数据",
+      "复核 LQFP48→LQFP100 引脚映射与电源、晶振、CAN、调试口连接"
+    ]
+  },
+  "record": "runs\\20261205T162305Z-case-a-model-mismatch\\llm\\0001-deepseek.json"
+}
