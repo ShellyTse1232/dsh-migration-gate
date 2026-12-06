@@ -1,0 +1,16 @@
+{
+  "title": "案例 C：固件体积超限拦截",
+  "description": "Black Magic Probe 官方发布的 native 固件（针对 STM32F103，真实产品构建产物）放到 Blue Pill 的 64KB Flash 预算上比较：实测 94,140 字节，超出 28,604 字节。门禁应判 FAIL 并阻止烧录。",
+  "constraints": "constraints.json",
+  "old": "old_device.json",
+  "elf": "fw.elf",
+  "device": "../../devices/stm32f103c8t6.json",
+  "expect": {
+    "verdict": "FAIL",
+    "stages": {
+      "型号一致性": "PENDING",
+      "时钟与 CAN 位时序": "PENDING",
+      "固件体积": "FAIL"
+    }
+  }
+}

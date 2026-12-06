@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "case_c_size",
+  "generated_by": "手写（本案例只验体积门禁）",
+  "note": "板子是 Easyduino Blue Pill（STM32F103C8T6，64KB Flash）。固件是 Black Magic Probe 官方发布的 native 固件——一份针对同款芯片的真实产品固件。它塞不进 64KB，是真实超限，不是构造出来的。",
+  "provenance": {
+    "board": "hardware/easyduino/STM32F103_Bluepill.kicad_sch",
+    "firmware": "cases/case_c_size/PROVENANCE.md",
+    "device": "devices/stm32f103c8t6.json"
+  },
+  "target_mcu_model": {
+    "part_number": "STM32F103C8T6",
+    "vendor": "STMicroelectronics",
+    "package": "48-pin LQFP",
+    "lcsc": "C8734",
+    "source": "https://easyeda.com/api/products/C8734/components",
+    "verified": false,
+    "note": "型号与容量来自公开器件库；本案例只判体积，型号核实的意义在于确认测的是同一颗芯片。"
+  },
+  "pins_mapping": [],
+  "clock_requirements": {
+    "sysclk_hz": null,
+    "hse_hz": null,
+    "hsi_hz": null,
+    "pll": {
+      "source": null,
+      "m": null,
+      "n": null,
+      "p": null,
+      "q": null,
+      "resulting_sysclk_hz": null
+    },
+    "ahb_prescaler": null,
+    "apb1_prescaler": null,
+    "apb2_prescaler": null,
+    "can_bit_timing": {
+      "baudrate_bps": null,
+      "prescaler": null,
+      "bs1_tq": null,
+      "bs2_tq": null,
+      "sjw_tq": null,
+      "sample_point_pct": null,
+      "computed_by": null
+    },
+    "source": null,
+    "verified": false,
+    "note": "本案例只验体积门禁，时钟段留空——clock_tree 会如实报 PENDING，不影响体积判定。"
+  },
+  "memory_budget": {
+    "flash_bytes": {
+      "capacity": 65536,
+      "used": null,
+      "headroom": null
+    },
+    "ram_bytes": {
+      "capacity": 20480,
+      "used": null,
+      "headroom": null
+    },
+    "stack_bytes": {
+      "capacity": null,
+      "used": null
+    },
+    "heap_bytes": {
+      "capacity": null,
+      "used": null
+    },
+    "measured_from": "cases/case_c_size/fw.elf",
+    "measured_by": "tools/fw_size.py",
+    "verified": false,
+    "note": "容量取自器件库记录（devices/stm32f103c8t6.json 的 memory.capacity_source）；used 由 fw_size 从真实 ELF 测量，不估算。"
+  },
+  "gate": {
+    "verdict": "PENDING",
+    "blocking_reasons": [],
+    "evaluated_by": null,
+    "evaluated_at": null
+  }
+}

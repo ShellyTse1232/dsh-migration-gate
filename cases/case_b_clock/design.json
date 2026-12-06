@@ -1,0 +1,787 @@
+{
+  "source": {
+    "file": "hardware\\easyduino\\STM32F103_Bluepill.kicad_sch",
+    "format": "kicad_sch",
+    "sha256": "3a79648a8263cb2281be9e05e97d8ec4854de0473aafa39401070abbab7a613c"
+  },
+  "mcu": {
+    "reference": "U2",
+    "value": "STM32F103C8Tx",
+    "lib_id": "MCU_ST_STM32F1:STM32F103C8Tx",
+    "footprint": "Package_QFP:LQFP-48_7x7mm_P0.5mm",
+    "at": [
+      243.84,
+      90.17
+    ],
+    "angle": 0.0,
+    "mirror": null,
+    "pins": [
+      {
+        "number": "1",
+        "name": "VBAT",
+        "net": "VBAT",
+        "unit": 0
+      },
+      {
+        "number": "2",
+        "name": "PC13",
+        "net": "PC13",
+        "unit": 0
+      },
+      {
+        "number": "3",
+        "name": "PC14",
+        "net": "PC14",
+        "unit": 0
+      },
+      {
+        "number": "4",
+        "name": "PC15",
+        "net": "PC15",
+        "unit": 0
+      },
+      {
+        "number": "5",
+        "name": "PD0",
+        "net": "PD0",
+        "unit": 0
+      },
+      {
+        "number": "6",
+        "name": "PD1",
+        "net": "PD1",
+        "unit": 0
+      },
+      {
+        "number": "7",
+        "name": "NRST",
+        "net": "NRST",
+        "unit": 0
+      },
+      {
+        "number": "8",
+        "name": "VSSA",
+        "net": "GND",
+        "unit": 0
+      },
+      {
+        "number": "9",
+        "name": "VDDA",
+        "net": "+3.3V",
+        "unit": 0
+      },
+      {
+        "number": "10",
+        "name": "PA0",
+        "net": "PA0",
+        "unit": 0
+      },
+      {
+        "number": "11",
+        "name": "PA1",
+        "net": "PA1",
+        "unit": 0
+      },
+      {
+        "number": "12",
+        "name": "PA2",
+        "net": "PA2",
+        "unit": 0
+      },
+      {
+        "number": "13",
+        "name": "PA3",
+        "net": "PA3",
+        "unit": 0
+      },
+      {
+        "number": "14",
+        "name": "PA4",
+        "net": "PA4",
+        "unit": 0
+      },
+      {
+        "number": "15",
+        "name": "PA5",
+        "net": "PA5",
+        "unit": 0
+      },
+      {
+        "number": "16",
+        "name": "PA6",
+        "net": "PA6",
+        "unit": 0
+      },
+      {
+        "number": "17",
+        "name": "PA7",
+        "net": "PA7",
+        "unit": 0
+      },
+      {
+        "number": "18",
+        "name": "PB0",
+        "net": "PB0",
+        "unit": 0
+      },
+      {
+        "number": "19",
+        "name": "PB1",
+        "net": "PB1",
+        "unit": 0
+      },
+      {
+        "number": "20",
+        "name": "PB2",
+        "net": "PB2",
+        "unit": 0
+      },
+      {
+        "number": "21",
+        "name": "PB10",
+        "net": "PB10",
+        "unit": 0
+      },
+      {
+        "number": "22",
+        "name": "PB11",
+        "net": "PB11",
+        "unit": 0
+      },
+      {
+        "number": "23",
+        "name": "VSS",
+        "net": "GND",
+        "unit": 0
+      },
+      {
+        "number": "24",
+        "name": "VDD",
+        "net": "+3.3V",
+        "unit": 0
+      },
+      {
+        "number": "25",
+        "name": "PB12",
+        "net": "PB12",
+        "unit": 0
+      },
+      {
+        "number": "26",
+        "name": "PB13",
+        "net": "PB13",
+        "unit": 0
+      },
+      {
+        "number": "27",
+        "name": "PB14",
+        "net": "PB14",
+        "unit": 0
+      },
+      {
+        "number": "28",
+        "name": "PB15",
+        "net": "PB15",
+        "unit": 0
+      },
+      {
+        "number": "29",
+        "name": "PA8",
+        "net": "PA8",
+        "unit": 0
+      },
+      {
+        "number": "30",
+        "name": "PA9",
+        "net": "PA9",
+        "unit": 0
+      },
+      {
+        "number": "31",
+        "name": "PA10",
+        "net": "PA10",
+        "unit": 0
+      },
+      {
+        "number": "32",
+        "name": "PA11",
+        "net": "USB_D-",
+        "unit": 0
+      },
+      {
+        "number": "33",
+        "name": "PA12",
+        "net": "USB_D+",
+        "unit": 0
+      },
+      {
+        "number": "34",
+        "name": "PA13",
+        "net": "SWDIO",
+        "unit": 0
+      },
+      {
+        "number": "35",
+        "name": "VSS",
+        "net": "GND",
+        "unit": 0
+      },
+      {
+        "number": "36",
+        "name": "VDD",
+        "net": "+3.3V",
+        "unit": 0
+      },
+      {
+        "number": "37",
+        "name": "PA14",
+        "net": "SWCLK",
+        "unit": 0
+      },
+      {
+        "number": "38",
+        "name": "PA15",
+        "net": "PA15",
+        "unit": 0
+      },
+      {
+        "number": "39",
+        "name": "PB3",
+        "net": "PB3",
+        "unit": 0
+      },
+      {
+        "number": "40",
+        "name": "PB4",
+        "net": "PB4",
+        "unit": 0
+      },
+      {
+        "number": "41",
+        "name": "PB5",
+        "net": "PB5",
+        "unit": 0
+      },
+      {
+        "number": "42",
+        "name": "PB6",
+        "net": "PB6",
+        "unit": 0
+      },
+      {
+        "number": "43",
+        "name": "PB7",
+        "net": "PB7",
+        "unit": 0
+      },
+      {
+        "number": "44",
+        "name": "BOOT0",
+        "net": "BOOT0",
+        "unit": 0
+      },
+      {
+        "number": "45",
+        "name": "PB8",
+        "net": "PB8",
+        "unit": 0
+      },
+      {
+        "number": "46",
+        "name": "PB9",
+        "net": "PB9",
+        "unit": 0
+      },
+      {
+        "number": "47",
+        "name": "VSS",
+        "net": "GND",
+        "unit": 0
+      },
+      {
+        "number": "48",
+        "name": "VDD",
+        "net": "+3.3V",
+        "unit": 0
+      }
+    ]
+  },
+  "crystals": [
+    {
+      "reference": "Y1",
+      "value": "8MHz",
+      "nets": [
+        "PD0",
+        "PD1"
+      ]
+    }
+  ],
+  "stats": {
+    "pins": 48,
+    "named_pins": 48
+  },
+  "warnings": [],
+  "net_stats": {
+    "wires": 198,
+    "labels": 89,
+    "nets": 125,
+    "unnamed": 6,
+    "calibration": [
+      {
+        "reference": "#PWR011",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR012",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "R5",
+        "lib_id": "Device:R",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "#PWR016",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "U2",
+        "lib_id": "MCU_ST_STM32F1:STM32F103C8Tx",
+        "ext": 0.0,
+        "hits": 48,
+        "pins": 48
+      },
+      {
+        "reference": "C2",
+        "lib_id": "Device:C",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "C6",
+        "lib_id": "Device:C",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "#PWR013",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "SW2",
+        "lib_id": "Switch:SW_Push",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "#PWR06",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR031",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "C4",
+        "lib_id": "Device:C",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "R4",
+        "lib_id": "Device:R",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "#PWR03",
+        "lib_id": "power:+3.3V",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR025",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#FLG02",
+        "lib_id": "power:PWR_FLAG",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR029",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#FLG03",
+        "lib_id": "power:PWR_FLAG",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "R6",
+        "lib_id": "Device:R",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "#PWR05",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR026",
+        "lib_id": "power:+3.3V",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR04",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "C8",
+        "lib_id": "Device:C",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "U1",
+        "lib_id": "Regulator_Linear:XC6206PxxxMR",
+        "ext": 0.0,
+        "hits": 3,
+        "pins": 3
+      },
+      {
+        "reference": "C11",
+        "lib_id": "Device:C",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "#PWR024",
+        "lib_id": "power:+3.3V",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR032",
+        "lib_id": "power:+3.3V",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR014",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR019",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "D1",
+        "lib_id": "Device:LED",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "J2",
+        "lib_id": "Connector_Generic:Conn_01x20",
+        "ext": 0.0,
+        "hits": 20,
+        "pins": 20
+      },
+      {
+        "reference": "C9",
+        "lib_id": "Device:C",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "R1",
+        "lib_id": "Device:R",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "#PWR023",
+        "lib_id": "power:+5V",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR030",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 0,
+        "pins": 1
+      },
+      {
+        "reference": "C7",
+        "lib_id": "Device:C",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "C5",
+        "lib_id": "Device:C",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "R7",
+        "lib_id": "Device:R",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "#FLG01",
+        "lib_id": "power:PWR_FLAG",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR07",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR01",
+        "lib_id": "power:+3.3V",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR010",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR015",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "J3",
+        "lib_id": "Connector_Generic:Conn_01x20",
+        "ext": 0.0,
+        "hits": 20,
+        "pins": 20
+      },
+      {
+        "reference": "Y1",
+        "lib_id": "Device:Crystal",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "#PWR022",
+        "lib_id": "power:+3.3V",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR018",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "R2",
+        "lib_id": "Device:R",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "C1",
+        "lib_id": "Device:C",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "#PWR020",
+        "lib_id": "power:+3.3V",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "C3",
+        "lib_id": "Device:C",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "C10",
+        "lib_id": "Device:C",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "Y2",
+        "lib_id": "Device:Crystal",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "#PWR028",
+        "lib_id": "power:+3.3V",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "D2",
+        "lib_id": "Device:LED",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "#PWR08",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR027",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR021",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "#PWR09",
+        "lib_id": "power:GND",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "R3",
+        "lib_id": "Device:R",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 2
+      },
+      {
+        "reference": "#PWR02",
+        "lib_id": "power:+5V",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      },
+      {
+        "reference": "SW1",
+        "lib_id": "Switch:SW_Push",
+        "ext": 0.0,
+        "hits": 2,
+        "pins": 2
+      },
+      {
+        "reference": "J4",
+        "lib_id": "Connector_Generic:Conn_01x04",
+        "ext": 0.0,
+        "hits": 4,
+        "pins": 4
+      },
+      {
+        "reference": "J1",
+        "lib_id": "Connector:USB_C_Receptacle_USB2.0",
+        "ext": 0.0,
+        "hits": 17,
+        "pins": 17
+      },
+      {
+        "reference": "#PWR017",
+        "lib_id": "power:+3.3V",
+        "ext": 0.0,
+        "hits": 1,
+        "pins": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "_comment": "改版前的硬件：主控 STM32F103C8T6。身份字段来自公开器件库（立创编号 C8734），可随时用 tools/fetch_device.py 重拉核对。本文件刻意不含引脚网络——那是具体工程设计的数据，不能凭空造。",
+  "mcu": {
+    "part_number": "STM32F103C8T6",
+    "vendor": "STMicroelectronics",
+    "package": "48-pin LQFP",
+    "lcsc": "C8734",
+    "source": "https://easyeda.com/api/products/C8734/components",
+    "device_ref": "devices/stm32f103c8t6.json"
+  }
+}

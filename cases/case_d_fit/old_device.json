@@ -1,0 +1,13 @@
+{
+  "_comment": "改版前的硬件：Easyduino Blue Pill，主控 STM32F103C8T6。板级事实见 hardware/easyduino/。",
+  "mcu": {
+    "part_number": "STM32F103C8T6",
+    "vendor": "STMicroelectronics",
+    "package": "48-pin LQFP",
+    "lcsc": "C8734",
+    "source": "https://easyeda.com/api/products/C8734/components",
+    "device_ref": "devices/stm32f103c8t6.json",
+    "board": "hardware/easyduino/STM32F103_Bluepill.kicad_sch",
+    "hse_hz": 8000000
+  }
+}

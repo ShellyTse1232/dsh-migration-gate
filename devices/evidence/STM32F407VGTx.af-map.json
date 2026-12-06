@@ -1,0 +1,58 @@
+{
+  "source": {
+    "document": "DS8626 Rev 8 (DocID022152), September 2016",
+    "table": "Table 9. Alternate function mapping",
+    "pages": "62-63",
+    "note": "只收录本项目用到的引脚；单元格原文照抄，'-' 表示空。页面用 PyMuPDF 按坐标对齐提取，未人工改写。",
+    "extracted_at": "2026-12-06T19:42:00+08:00",
+    "extracted_by": "dsh-agent"
+  },
+  "pins": {
+    "PA11": {
+      "page": 62,
+      "af": {
+        "1": "TIM1_CH4",
+        "7": "USART1_CTS",
+        "9": "CAN1_RX",
+        "10": "OTG_FS_DM",
+        "15": "EVENTOUT"
+      }
+    },
+    "PA12": {
+      "page": 62,
+      "af": {
+        "1": "TIM1_ETR",
+        "7": "USART1_RTS",
+        "9": "CAN1_TX",
+        "10": "OTG_FS_DP",
+        "15": "EVENTOUT"
+      }
+    },
+    "PB8": {
+      "page": 63,
+      "af": {
+        "2": "TIM4_CH3",
+        "3": "TIM10_CH1",
+        "4": "I2C1_SCL",
+        "9": "CAN1_RX",
+        "11": "_MII_TXD3",
+        "12": "SDIO_D4",
+        "13": "DCMI_D6",
+        "15": "EVENTOUT"
+      }
+    },
+    "PB9": {
+      "page": 63,
+      "af": {
+        "2": "TIM4_CH4",
+        "3": "TIM11_CH1",
+        "4": "I2C1_SDA",
+        "5": "SPI2_NSS I2S2_WS",
+        "9": "CAN1_TX",
+        "12": "SDIO_D5",
+        "13": "DCMI_D7",
+        "15": "EVENTOUT"
+      }
+    }
+  }
+}

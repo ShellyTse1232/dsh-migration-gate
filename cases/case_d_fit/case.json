@@ -1,0 +1,16 @@
+{
+  "title": "案例 D：固件放得下（体积判据的通过路径）",
+  "description": "同一块板、同一份 64KB 预算，换成 ST 官方 CubeF1 GPIO_IOToggle 的真实构建产物：实测 3,216 字节，余量 62,320 字节。体积判据应判 PASS——门禁不能只会说不。",
+  "constraints": "constraints.json",
+  "old": "old_device.json",
+  "elf": "fw.elf",
+  "device": "../../devices/stm32f103c8t6.json",
+  "expect": {
+    "verdict": "PENDING",
+    "stages": {
+      "型号一致性": "PENDING",
+      "时钟与 CAN 位时序": "PENDING",
+      "固件体积": "PASS"
+    }
+  }
+}

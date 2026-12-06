@@ -1,0 +1,11 @@
+{
+  "_comment": "改版后的硬件描述：主控换成 STM32F407VGT6（LQFP100），晶振沿用原板的 8MHz。这不是从 EDA 图里读出来的事实，而是本案例声明的迁移意图；真实板级事实见 design.json（Blue Pill 原理图）。",
+  "mcu": {
+    "part_number": "STM32F407VGT6",
+    "vendor": "STMicroelectronics",
+    "package": "LQFP100",
+    "lcsc": "C12345",
+    "source": "https://easyeda.com/api/products/C12345/components",
+    "device_ref": "devices/stm32f407vgt6.json"
+  }
+}

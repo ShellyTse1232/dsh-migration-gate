@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "case_d_fit",
+  "generated_by": "手写（本案例只验体积门禁的通过路径）",
+  "note": "与案例 C 同板同预算，固件换成 ST 官方 GPIO_IOToggle 示例的真实构建产物。体积放得下，体积判据应判 PASS。",
+  "provenance": {
+    "board": "hardware/easyduino/STM32F103_Bluepill.kicad_sch",
+    "firmware": "cases/case_d_fit/PROVENANCE.md",
+    "device": "devices/stm32f103c8t6.json"
+  },
+  "target_mcu_model": {
+    "part_number": "STM32F103C8T6",
+    "vendor": "STMicroelectronics",
+    "package": "48-pin LQFP",
+    "lcsc": "C8734",
+    "source": "https://easyeda.com/api/products/C8734/components",
+    "verified": false
+  },
+  "pins_mapping": [],
+  "clock_requirements": {
+    "sysclk_hz": null,
+    "hse_hz": null,
+    "hsi_hz": null,
+    "pll": {
+      "source": null,
+      "m": null,
+      "n": null,
+      "p": null,
+      "q": null,
+      "resulting_sysclk_hz": null
+    },
+    "ahb_prescaler": null,
+    "apb1_prescaler": null,
+    "apb2_prescaler": null,
+    "can_bit_timing": {
+      "baudrate_bps": null,
+      "prescaler": null,
+      "bs1_tq": null,
+      "bs2_tq": null,
+      "sjw_tq": null,
+      "sample_point_pct": null,
+      "computed_by": null
+    },
+    "source": null,
+    "verified": false,
+    "note": "本案例只验体积门禁的通过路径，时钟段留空。"
+  },
+  "memory_budget": {
+    "flash_bytes": {
+      "capacity": 65536,
+      "used": null,
+      "headroom": null
+    },
+    "ram_bytes": {
+      "capacity": 20480,
+      "used": null,
+      "headroom": null
+    },
+    "stack_bytes": {
+      "capacity": null,
+      "used": null
+    },
+    "heap_bytes": {
+      "capacity": null,
+      "used": null
+    },
+    "measured_from": "cases/case_d_fit/fw.elf",
+    "measured_by": "tools/fw_size.py",
+    "verified": false
+  },
+  "gate": {
+    "verdict": "PENDING",
+    "blocking_reasons": [],
+    "evaluated_by": null,
+    "evaluated_at": null
+  }
+}
