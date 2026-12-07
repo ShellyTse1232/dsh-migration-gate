@@ -10,7 +10,9 @@
     "source_page": "https://www.st.com/resource/en/datasheet/stm32f407vg.pdf",
     "fetched_at": null,
     "lcsc_source": "真实工程网表 U5 的 Supplier Part（tools/enet_facts.py 从 .enet 读出）",
-    "note": "容量取自 DS8626 原文；立创器件库对 C5269943 未返回 description，未采用其数据。"
+    "note": "容量取自 DS8626 原文；立创器件库对 C5269943 未返回 description，未采用其数据。",
+    "description_kind": "summary",
+    "description_note": "这句是本文件对规格的摘要，不是数据手册原文；容量引文见 memory.capacity_source。"
   },
   "memory": {
     "flash": {
@@ -224,7 +226,9 @@
     ],
     "design_notes": {
       "pll48_tolerance_hz": "4800 Hz（±100 ppm）是本项目的设计容差，不是芯片常数。USB FS 规范本身允许 ±0.25%，这里取更严的值。"
-    }
+    },
+    "inherited_from": "clock/can 常数与 16 条核对记录继承自 stm32f407vgt6.json：两者同属 STM32F40x，DS8626 Rev 8 Table 1 覆盖 VET6，但本文件未对它们重新核对。",
+    "capacity_verified_separately": true
   },
   "clock": {
     "hsi_hz": 16000000,

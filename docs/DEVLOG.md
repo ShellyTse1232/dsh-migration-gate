@@ -4,6 +4,46 @@
 
 ---
 
+## 2026-12-08 · 证据审计：把「抄来的」和「验过的」分开
+
+案例 E 的 `constraints.json` 是从案例 B 复制后改的。复制这件事本身没问题，
+问题是**改漏了四处**，每一处都会让读者以为那是本工程的事实：
+
+| 位置 | 写着什么 | 实际是什么 |
+| --- | --- | --- |
+| `target_mcu_model` | `title`/`lcsc`/`family` 还是 VGT6 与 C12345 | 本工程是 VET6TR，LCSC C5269943 |
+| `clock_requirements.source` | `hardware/easyduino/…kicad_sch` | 与本工程无关，那是另一块板子 |
+| `hse_hz` | 8 MHz | 本工程晶振是 **25 MHz**（网表 X1） |
+| `pins_mapping` | 4 条 `verified: true`，带手册页码 | 那些是案例 B 的目标引脚，不是本工程的 |
+
+其中 HSE 那条最要命：错的输入照样能算出一个「PASS」，但那个 PASS 说的是别的板子。
+
+**修正后**：
+
+- 型号与 LCSC 按网表填；`verified` 一律 `false`，并写明「来自网表、未按手册核实」。
+- `hse_hz` 改为 25 MHz，PLL 取 25/336/2/7（目标设定），`clock_requirements.source`
+  指向 `old_device.json` 的 X1。
+- `pins_mapping` 清空（本案例不做引脚迁移判定），`memory_budget` 置空。
+- 判决不变仍为 `PENDING`，但现在是**因为该 PENDING 而 PENDING**：
+  型号未核实；时钟按 25 MHz 算出 SYSCLK 168 / PCLK1 42 / PCLK2 84 MHz，PASS。
+
+器件文件同步补了两处说明：`identity.description` 标注为**摘要而非手册原文**；
+`source.inherited_from` 明说 clock/can 的 16 条核对记录**继承自 VGT6、未重新核对**，
+容量部分才是本次按 DS8626 p.185 / p.21 核对过的。
+
+### 顺带核过的既有声明
+
+| 声明 | 核对结果 |
+| --- | --- |
+| vgt6 有 16 条证据、每条带 quote+page | 16 条，全部带页码与引文 ✅ |
+| 案例 B 体积 352 B | 实测 352 B ✅ |
+| 案例 C 94,140 B、超 28,604 B | 实测 94,140 B，容量 65,536 B ✅ |
+| 案例 D 3,216 B、余量 62,320 B | 实测 3,216 B，余量 62,320 B ✅ |
+| 并行 9.8 s / 顺序 17.4 s | run 记录 `elapsed_ms` = 9812 / 17376 ✅ |
+| ST 数据手册链接可用 | HTTP 200，`application/pdf` ✅ |
+
+---
+
 ## 2026-12-07 · 端到端接通：真实工程 → 网表 → 硬件事实 → 门禁
 
 ### 做了什么
