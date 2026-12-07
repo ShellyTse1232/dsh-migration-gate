@@ -1,0 +1,16 @@
+{
+  "title": "案例 E：真实工程作为旧硬件（立创 EDA 网表）",
+  "description": "旧硬件不是手写文件，而是从真实立创 EDA 工程导出的网表推导而来：主控 U5 = STM32F407VET6TR（100 脚）、X1 = 25MHz。目标声明为同一型号但尚未按手册核实，因此型号判据只到 PENDING；时钟按 F407 族常数照算并通过；无 ELF，体积 PENDING。",
+  "constraints": "constraints.json",
+  "old": "old_device.json",
+  "elf": null,
+  "device": "../../devices/stm32f407vet6.json",
+  "expect": {
+    "verdict": "PENDING",
+    "stages": {
+      "型号一致性": "PENDING",
+      "时钟与 CAN 位时序": "PASS",
+      "固件体积": "PENDING"
+    }
+  }
+}

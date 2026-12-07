@@ -1,0 +1,204 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "E",
+  "generated_at": null,
+  "generated_by": "tools/build_constraints.py",
+  "note": "把主控从 STM32F103C8T6 换成 STM32F407VGT6；USB 继续占用 PA11/PA12，CAN 因此改走 PB8/PB9。",
+  "provenance": {
+    "design": {
+      "file": "hardware\\easyduino\\STM32F103_Bluepill.kicad_sch",
+      "format": "kicad_sch",
+      "sha256": "3a79648a8263cb2281be9e05e97d8ec4854de0473aafa39401070abbab7a613c"
+    },
+    "device": {
+      "lcsc": "C12345",
+      "title": "STM32F407VGT6",
+      "description": "ARM Cortex-M4 32-bit MCU+FPU, 210 DMIPS, 1024 kB Flash, 192 kB Internal RAM, 82 IOs, 100-pin LQFP, -40 to 85 degC, Tray",
+      "package": "100-pin LQFP",
+      "vendor": "STMicroelectronics",
+      "source": "https://easyeda.com/api/products/C12345/components",
+      "source_page": "https://www.lcsc.com/product-detail/C12345.html",
+      "fetched_at": "2026-12-06T00:09:59+08:00"
+    },
+    "board_mcu": {
+      "reference": "U2",
+      "value": "STM32F103C8Tx",
+      "footprint": "Package_QFP:LQFP-48_7x7mm_P0.5mm"
+    }
+  },
+  "target_mcu_model": {
+    "lcsc": "C12345",
+    "title": "STM32F407VGT6",
+    "package": "LQFP100",
+    "vendor": "STMicroelectronics",
+    "source": "真实工程 EPOCH-20 主控 U5（网表 Manufacturer Part）",
+    "family": "STM32F407VGT6",
+    "part_number": "STM32F407VET6TR",
+    "verified": false,
+    "value_status": "FROM_REAL_PROJECT"
+  },
+  "pins_mapping": [
+    {
+      "signal": "USB_DM",
+      "peripheral": "USB",
+      "target_pin": "PA11",
+      "target_pin_number": "32",
+      "alt_function": 10,
+      "alt_function_verified": true,
+      "alt_function_source": {
+        "document": "DS8626 Rev 8 (DocID022152), September 2016",
+        "table": "Table 9. Alternate function mapping",
+        "page": 62,
+        "cell": "OTG_FS_DM"
+      },
+      "pin_capability": {
+        "verified": true,
+        "matched_signal": "USB_OTG_FS_DM",
+        "source": "devices/evidence/STM32F407VGTx.pin-data.xml",
+        "source_project": "STMicroelectronics/STM32_open_pin_data (BSD-3-Clause)"
+      },
+      "previous_pin": null,
+      "change_kind": "new",
+      "board_net": "USB_D-",
+      "source": "hardware\\easyduino\\STM32F103_Bluepill.kicad_sch",
+      "verified": true,
+      "note": "引脚存在性与板级网络来自 EDA 源文件；复用能力由 ST 官方引脚数据核对；AF 编号来自数据手册 Table 9（见 alt_function_source）。"
+    },
+    {
+      "signal": "USB_DP",
+      "peripheral": "USB",
+      "target_pin": "PA12",
+      "target_pin_number": "33",
+      "alt_function": 10,
+      "alt_function_verified": true,
+      "alt_function_source": {
+        "document": "DS8626 Rev 8 (DocID022152), September 2016",
+        "table": "Table 9. Alternate function mapping",
+        "page": 62,
+        "cell": "OTG_FS_DP"
+      },
+      "pin_capability": {
+        "verified": true,
+        "matched_signal": "USB_OTG_FS_DP",
+        "source": "devices/evidence/STM32F407VGTx.pin-data.xml",
+        "source_project": "STMicroelectronics/STM32_open_pin_data (BSD-3-Clause)"
+      },
+      "previous_pin": null,
+      "change_kind": "new",
+      "board_net": "USB_D+",
+      "source": "hardware\\easyduino\\STM32F103_Bluepill.kicad_sch",
+      "verified": true,
+      "note": "引脚存在性与板级网络来自 EDA 源文件；复用能力由 ST 官方引脚数据核对；AF 编号来自数据手册 Table 9（见 alt_function_source）。"
+    },
+    {
+      "signal": "CAN1_TX",
+      "peripheral": "CAN1",
+      "target_pin": "PB9",
+      "target_pin_number": "46",
+      "alt_function": 9,
+      "alt_function_verified": true,
+      "alt_function_source": {
+        "document": "DS8626 Rev 8 (DocID022152), September 2016",
+        "table": "Table 9. Alternate function mapping",
+        "page": 63,
+        "cell": "CAN1_TX"
+      },
+      "pin_capability": {
+        "verified": true,
+        "matched_signal": "CAN1_TX",
+        "source": "devices/evidence/STM32F407VGTx.pin-data.xml",
+        "source_project": "STMicroelectronics/STM32_open_pin_data (BSD-3-Clause)"
+      },
+      "previous_pin": "PA12",
+      "change_kind": "remap",
+      "board_net": "PB9",
+      "source": "hardware\\easyduino\\STM32F103_Bluepill.kicad_sch",
+      "verified": true,
+      "note": "引脚存在性与板级网络来自 EDA 源文件；复用能力由 ST 官方引脚数据核对；AF 编号来自数据手册 Table 9（见 alt_function_source）。"
+    },
+    {
+      "signal": "CAN1_RX",
+      "peripheral": "CAN1",
+      "target_pin": "PB8",
+      "target_pin_number": "45",
+      "alt_function": 9,
+      "alt_function_verified": true,
+      "alt_function_source": {
+        "document": "DS8626 Rev 8 (DocID022152), September 2016",
+        "table": "Table 9. Alternate function mapping",
+        "page": 63,
+        "cell": "CAN1_RX"
+      },
+      "pin_capability": {
+        "verified": true,
+        "matched_signal": "CAN1_RX",
+        "source": "devices/evidence/STM32F407VGTx.pin-data.xml",
+        "source_project": "STMicroelectronics/STM32_open_pin_data (BSD-3-Clause)"
+      },
+      "previous_pin": "PA11",
+      "change_kind": "remap",
+      "board_net": "PB8",
+      "source": "hardware\\easyduino\\STM32F103_Bluepill.kicad_sch",
+      "verified": true,
+      "note": "引脚存在性与板级网络来自 EDA 源文件；复用能力由 ST 官方引脚数据核对；AF 编号来自数据手册 Table 9（见 alt_function_source）。"
+    }
+  ],
+  "clock_requirements": {
+    "sysclk_hz": null,
+    "hse_hz": 8000000,
+    "hsi_hz": null,
+    "pll": {
+      "source": "HSE",
+      "m": 8,
+      "n": 336,
+      "p": 2,
+      "q": 7,
+      "resulting_sysclk_hz": null
+    },
+    "ahb_prescaler": 1,
+    "apb1_prescaler": 4,
+    "apb2_prescaler": 2,
+    "can_bit_timing": {
+      "baudrate_bps": 500000,
+      "prescaler": null,
+      "bs1_tq": null,
+      "bs2_tq": null,
+      "sjw_tq": null,
+      "sample_point_pct": null,
+      "computed_by": null
+    },
+    "source": "hardware\\easyduino\\STM32F103_Bluepill.kicad_sch",
+    "verified": true,
+    "note": "HSE 来自原理图晶振；PLL 与分频是本次迁移的设计意图，由命令行写入。"
+  },
+  "memory_budget": {
+    "flash_bytes": {
+      "capacity": 1048576,
+      "used": null,
+      "headroom": null
+    },
+    "ram_bytes": {
+      "capacity": null,
+      "used": null,
+      "headroom": null
+    },
+    "stack_bytes": {
+      "capacity": null,
+      "used": null
+    },
+    "heap_bytes": {
+      "capacity": null,
+      "used": null
+    },
+    "measured_from": null,
+    "measured_by": null,
+    "verified": false,
+    "note": "used 必须来自真实构建产物的测量（fw_size），不得估算。"
+  },
+  "gate": {
+    "verdict": "PENDING",
+    "blocking_reasons": [],
+    "evaluated_by": null,
+    "evaluated_at": null
+  }
+}

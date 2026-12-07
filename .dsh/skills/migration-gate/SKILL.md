@@ -1,67 +1,52 @@
 ---
 name: migration-gate
-description: 硬件改版迁移门禁。当用户要核验「换主控/挪引脚/改时钟」后固件是否仍然成立，或要跑门禁、看 PASS/FAIL/PENDING 判定、补迁移证据时使用。只做判定，不改工程。
+description: 本项目的入口说明。想知道项目现在能做什么、怎么跑、边界在哪时使用。基于立创 EDA 专业版 CLI + .eprj3 的软硬件约束迁移门禁；确定性链路已实现，有 5 个可复现案例。
 ---
 
-# 迁移门禁怎么跑
+# 迁移门禁
 
-这个仓库做一件事：**把"硬件改了，固件还成立吗"变成一个可被机器判定的问题。**
+## 这一段在做什么
 
-四道判据，全部是确定性工具算的，模型只负责解释和写报告：
+读真实 EDA 工程里的板级事实（引脚↔网络、主控型号、晶振），用确定性工具核对
+型号一致性、时钟树、CAN 位时序、固件体积，输出 PASS / FAIL / PENDING。
 
-| 判据 | 工具 | 失败意味着 |
-| --- | --- | --- |
-| 型号一致性 | `tools/gate.py` 第一段 | 数据源还停在旧芯片，后面全白算 |
-| 时钟与 CAN 位时序 | `tools/clock_tree.py` | PLL/总线超限，或位时序无法整数分频 |
-| 固件体积 | `tools/fw_size.py` | Flash/RAM 超预算 |
-| 器件常数是否核实 | `devices/*.json` 的 `source.verified` | 数值算得出但不担保，只能 PENDING |
+三态语义是本项目的纪律：`PENDING` 与 `FAIL` 在放行上等价，**缺证据不得降级为 PASS**。
+模型不参与任何一条计算，只能读工具输出。
 
-## 什么时候直接用，什么时候别用
-
-- 用户给了约束文件 + 旧硬件描述 +（可选）ELF → 直接跑。
-- 缺约束或缺产物 → 先跑一遍，让工具把"缺什么"逐条说出来，不要替用户猜。
-- 想让我"估一个大概" → 拒绝。这个仓库的第一条规矩就是不估值。
-
-## 命令
+## 怎么跑
 
 ```powershell
-# 只跑确定性部分，不需要任何密钥，最适合 CI 与复核
-python tools/migrate.py --constraints <约束> --old <旧硬件> [--elf <ELF>] --no-llm
-
-# 带双模型分工：DeepSeek 出迁移方案，MiniMax 调工具核验并汇总
-python tools/migrate.py --constraints <约束> --old <旧硬件> [--elf <ELF>] --run runs
-
-# 单点排查
-python tools/clock_tree.py --constraints <约束> --device <器件>
-python tools/fw_size.py --elf <ELF> --device <器件>
-python tools/gate.py --constraints <约束> --old <旧硬件> [--elf <ELF>]
+python tools/run_cases.py              # 跑全部案例，结果写进 cases/ACCEPTANCE.md
+python tools/verify.py --skip-models   # 单元测试 + 案例验收（不需要任何密钥）
+python tools/gate.py --constraints cases/case_b_clock/constraints.json `
+                     --old cases/case_b_clock/old_device.json `
+                     --device devices/stm32f407vgt6.json
 ```
 
-退出码 `PASS=0 / FAIL=1 / PENDING=2`。
+立创 EDA 工程链路（需要本机客户端 `lceda-pro`）：
 
-## 三条不许破的规矩
+```
+tools/epru2eprj3.py  →  客户端 open  →  tools/netlist_check.py export
+                     →  tools/enet_facts.py  →  tools/gate.py
+```
 
-1. **模型不算物理题。** 频率、时序、体积只能来自 `tools/`，模型给的数字一律视为未经证实。
-2. **PENDING 等于阻断。** 它和 FAIL 在放行上等价，区别只是"证伪"与"无知"。不许把 PENDING 说成 PASS，也不许拿"常见值"填坑。
-3. **器件常数没核实就不签 PASS。** `devices/*.json` 里 `source.verified=false` 时，工具照算、照列越界项，但结论只能是 PENDING。要改这个开关，必须拿出手册页码。
+字段级细节与实测结论见 `docs/FORMAT-NOTES.md`；做成了什么、还差什么见 `docs/DEVLOG.md`。
 
-## 数据怎么来、怎么补
+## 现在的边界（别当成已完成）
 
-- 板级事实：`tools/eda_import.py --sch <kicad_sch> --out design.json`（解析真实 KiCad 原理图，含引脚连接点校准）
-- 约束生成：`tools/build_constraints.py --design design.json --device devices/xxx.json --pll/--apb1/--apb2 --assign SIGNAL=PIN ...`
-- 引脚复用能力：`tools/pin_check.py --assign CAN1_TX=PB9`（拿 ST 官方开放引脚数据核对，不是猜）
-- 器件身份与容量：`tools/fetch_device.py --code C12345 --out devices/xxx.json --merge`
-- 芯片上限：`devices/*.json` 的 `clock` 段，`source.verified` 为 false 时只给 PENDING；证据清单见 `docs/DEVICE-VERIFICATION.md`
+- F407 的芯片常数已按 DS8626 / RM0090 逐条核对；**F103 的 clock 段仍缺**，相关判据是 PENDING。
+- 立创 EDA 读取端**不识别 `up`**（online 模式实测），重建 `.eprj3` 必须用 `--flip-mode off`；
+  offline / half-offline 未验证，换模式前要重跑实验。
+- KiCad 导入链路保留作样例，不是主路径。
 
-所有生成物都带来源：`design.json` 里有源文件 SHA-256，`constraints.json` 里有 `provenance` 与 `pin_capability`。
+## 动手前先读
 
-## 数据来路
+1. 仓库根目录 `AGENTS.md`
+2. `docs/FORMAT-NOTES.md`（格式实测与复现命令）
+3. `docs/DEVLOG.md`（做成了什么、拿什么证明、还差什么）
 
-- 器件身份与容量：`tools/fetch_device.py` 从公开器件库现拉，带 `source` 与 `fetched_at`。
-- 引脚、时钟、体积：必须指向真实工程或公开手册。手编的数据不算数。
-- 每次带模型的运行都会在 `runs/<时间戳>-<标签>/` 留下 `run.json`、`llm/`（逐次请求与响应）、`events.jsonl`、`REPORT.md`。删了记录，结论就不成立。
+## 不要做的事
 
-## 报告怎么写
-
-报告分四段，顺序不能变：**确定性判决 → 迁移方案（模型，未验证）→ 执行记录（模型 + 工具调用）→ 复现命令**。
-判决永远在最前面，且不允许被后面的文字改写。
+- 不要重写已有的 `fw_size` / `clock_tree` / `can_timing`
+- 不要在没有来源的情况下补器件常数：`verified=false` 就只能出 PENDING
+- 不要把讨论、方案、与开发无关的内容写进 git

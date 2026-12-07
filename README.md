@@ -1,5 +1,7 @@
 # dsh-migration-gate
 
+#嘉立创EDA AI生态热身赛
+
 **硬件改版之后，固件还成立吗？** 这个仓库把这个问题变成可以被机器判定的东西：
 读真实 EDA 工程里的板级事实，用确定性工具核对型号、时钟、CAN 位时序和固件体积，
 输出 PASS / FAIL / PENDING，并且**在没有证据时拒绝放行**。
@@ -34,7 +36,7 @@
 
 | 数据 | 来源 | 核实级别 |
 | --- | --- | --- |
-| 板级事实（引脚↔网络、晶振） | **真实开源硬件工程**的 KiCad 原理图，见 `hardware/easyduino/PROVENANCE.md` | 源文件 SHA-256 可核对 |
+| 板级事实（引脚↔网络、晶振） | **真实立创 EDA 专业版工程**：云端记录流 → `.eprj3` → 客户端导出网表（`tools/epru2eprj3.py` → `netlist_check.py` → `enet_facts.py`）；另保留 KiCad 导入样例 `hardware/easyduino/` | 网表两侧逐字段对账；导入件有源文件 SHA-256 |
 | 器件身份与容量 | 立创 / EasyEDA 器件库 API，`tools/fetch_device.py` 现拉，带 `source` 与 `fetched_at` | 有 URL 与时间戳 |
 | 容量（Flash/RAM 大小） | 公开器件库记录，带 URL、字段名、拉取时间 | `memory.capacity_verified`，够判体积 |
 | 引脚复用能力（这个脚能不能当 CAN1_TX） | ST 官方开放引脚数据（BSD-3-Clause），固定在 `devices/evidence/` | `tools/pin_check.py` 逐条核对，结论写进 constraints |
@@ -54,8 +56,8 @@ doc:   DS8626 Rev 8  table: Table 14  page: 79
 quote: fPCLK1 Internal APB1 clock frequency - 0 - 42 MHz
 ```
 
-核对过程还抓到一个真实错误：AHB 预分频原本写成 1/2/4/8/16/**32**/64/128/256/512，
-而 RM0090 p.230 明确没有 /32。**验证不是走流程，它真能抓 bug。**
+这类常数的正确集合以手册为准：AHB 预分频是 1/2/4/8/16/64/128/256/512（RM0090 p.230，没有 /32），
+APB1/APB2 是 1/2/4/8/16（RM0090 p.229）。
 
 **没有来源的东西一律标出来。** `source.verified=false` 时，工具照常算出全部数值、照常列出
 越界项，但**不会签发 PASS**。
@@ -78,7 +80,7 @@ quote: fPCLK1 Internal APB1 clock frequency - 0 - 42 MHz
 数据手册 Table 9（`devices/evidence/STM32F407VGTx.af-map.json`），芯片上限来自手册页码核对。
 三方拼接时每一条都带来源；缺哪一条，对应判据就是 PENDING。
 
-## 5. 四个可运行案例
+## 5. 五个可运行案例
 
 一条命令跑完并核对预期：
 
@@ -86,7 +88,7 @@ quote: fPCLK1 Internal APB1 clock frequency - 0 - 42 MHz
 python tools/run_cases.py
 ```
 
-结果写进 `cases/ACCEPTANCE.md`。当前四个案例：
+结果写进 `cases/ACCEPTANCE.md`。当前五个案例：
 
 | 案例 | 场景 | 预期 | 说明 |
 | --- | --- | --- | --- |
@@ -94,6 +96,7 @@ python tools/run_cases.py
 | B 全链路通过 | 换成 STM32F407VGT6，HSE 8MHz（沿用原板晶振），USB 占 PA11/PA12，CAN 改走 PB8/PB9（AF9，Table 9）；固件是 `examples/f407_minimal` 编出的真实 F407 产物 | `PASS` | 168MHz 时钟树、500kbps 位时序（85.71%）、体积 352 B 全部通过；AF 编号与芯片上限都有页码来源 |
 | C 固件体积门禁 | Black Magic Probe 官方 native 固件（真实产品产物）放到 Blue Pill 的 64KB Flash 预算上 | `FAIL` | 实测 94,140 B，超出 28,604 B；体积门禁直接拦下，不允许进入烧录 |
 | D 固件放得下 | 同板同预算，换成 ST 官方 CubeF1 GPIO_IOToggle 的真实构建产物 | `PENDING`（体积判据 `PASS`） | 实测 3,216 B，余量 62,320 B——同一个门禁对另一份固件说行，它不能只会说不 |
+| E 真实工程作为旧硬件 | 旧硬件不是手写文件，而是从**真实立创 EDA 工程**导出的网表推导：主控 U5 = `STM32F407VET6TR`（100 脚）、X1 = 25MHz；目标声明同型号但未按手册核实 | `PENDING`（时钟 `PASS`） | 型号一致但无核实来源 → PENDING；时钟按 F407 族常数照算并通过；无 ELF，体积 PENDING |
 
 案例 B 的时钟输出（真实运行结果）：
 
@@ -118,6 +121,10 @@ CAN 500000 bps @ 42.000MHz：prescaler=6 BS1=11 BS2=2 SJW=4 → 85.71% 采样点
 
 `tools/migrate.py` 把它们串起来：确定性判定 → architect 出方案 → runner 调工具核实并汇总 → 四段式报告。
 判决字段永远来自 `gate.py`，模型输出进不了 verdict。
+
+两种活互不依赖时，还可以让它们**并行**跑：`tools/agent_fanout.py` 按 plan 把子任务分给两个模型，
+各带自己的工具、各自落盘。本机实测同一组任务并行 9.8 s、顺序 17.4 s。用法与产物见
+[docs/PARALLEL.md](docs/PARALLEL.md)。
 
 一次真实运行的记录（`runs/` 下逐次可查）：
 
@@ -175,6 +182,12 @@ python tools/eda_import.py --sch hardware/easyduino/STM32F103_Bluepill.kicad_sch
 5. **器件证据清单见 [docs/DEVICE-VERIFICATION.md](docs/DEVICE-VERIFICATION.md)**：哪些常数已有官方数据、哪些还缺、怎么补。
 6. **工具链不进仓库。** 本地构建链路（xPack GCC 15.2.1 + ST 官方示例）已实测跑通，
    步骤与踩坑记录在 [docs/BUILD.md](docs/BUILD.md)；案例 D 就是这条链路编出来的 ELF。
+7. **立创 EDA 的 `up` 字段在本机不生效。** online 模式下实测读取端不做翻转，重建件必须按
+   云端 Y 向下坐标写（`--flip-mode off`）；offline / half-offline 未验证，换模式前需重跑实验。
+   详见 [docs/FORMAT-NOTES.md](docs/FORMAT-NOTES.md) 第三节。
+8. **器件容量有两条来源，级别不同。** F407 的容量取自 DS8626 原文（订货码 `E = 512 Kbytes`，
+   p.185；SRAM 192 Kbytes，p.21，引文与页码写进 `devices/stm32f407vet6.json`）；
+   立创器件库对 `C5269943` 未返回 description，因此没有采用库数据。
 
 ## 10. 依赖核查结论（实测，不是推断）
 
@@ -183,17 +196,18 @@ python tools/eda_import.py --sch hardware/easyduino/STM32F103_Bluepill.kicad_sch
 | `dsh-embedded-kit` | npm 上不存在（404）。`clock_tree` / `fw_size` 由本仓库自行实现，纯标准库、有测试。 |
 | `easyeda-agent-dsh` | npm 上不存在（404）。没有现成的"读嘉立创工程"插件，所以本仓库走 KiCad 源文件解析这条路。 |
 | `dsh-model-router` | 0.1.1 可装但启用后打断子代理委派，且不提供 MiniMax 路由；已由 `tools/model_router.py` 取代。 |
-| 立创开源广场工程下载 | 需要嘉立创 EDA 专业版客户端（WebSocket 桥），本机未安装；因此没有走这条路。 |
+| 立创 EDA 工程获取 | 客户端 v4.1.126 已安装并可用。云端工程不直接给本地文件夹：本仓库把云端记录流 `.epru` 还原成 `.eprj3`（`tools/epru2eprj3.py`），再由客户端导出网表逐字段对账。 |
 
 ## 11. 目录
 
 ```
-tools/            确定性工具 + 路由 + 编排 + 验收
+tools/            确定性工具 + 路由 + 编排 + 并行执行 + 验收 + 立创工程链路
 devices/          器件常数（带来源与 verified 开关）+ ST 官方引脚数据
 hardware/         导入的真实开源硬件工程（含许可证与出处）
-cases/            四个案例 + 自动生成的验收表
+cases/            五个案例 + 自动生成的验收表
+plans/            双模型并行任务计划
 runs/             带模型运行的可复现记录
 examples/         最小 F407 固件源码（案例 B 的产物由它编出）
-docs/             DSH 集成说明 / 本地构建链路 / 器件证据清单
+docs/             DSH 集成 / 本地构建 / 器件证据 / 并行子任务 / 格式实测 / 开发日志
 .dsh/skills/      项目自带 skill
 ```
