@@ -206,6 +206,7 @@ class ConverseResult:
     usage: dict[str, Any]
     latency_ms: int
     record_path: Path | None = None
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)
 
 
 def _sha256(parts: list[str]) -> str:
@@ -273,6 +274,52 @@ class ModelRouter:
                               stop_reason=body.get("stop_reason"), provider=provider,
                               model=body.get("model", result["model"]), usage=body.get("usage", {}),
                               latency_ms=result["latency_ms"], record_path=result["record_path"])
+
+    def converse_openai(self, role: str, messages: list[dict[str, Any]], *, system: str | None = None,
+                        tools: list[dict[str, Any]] | None = None, max_tokens: int = 4096,
+                        temperature: float = 0.2) -> ConverseResult:
+        """OpenAI 兼容接口的多轮调用（DeepSeek 侧用）。工具用 OpenAI 的 function 格式。
+
+        和 converse() 分开是因为两家的工具协议不同：Anthropic 用 content blocks，
+        OpenAI 用 message.tool_calls + role=tool。硬揉成一个函数只会两边都别扭。
+        """
+        provider = self._provider_of(role)
+        if provider != "deepseek":
+            raise LlmError(provider, "converse_openai 只用于 OpenAI 兼容厂商；MiniMax 请用 converse()")
+
+        full_messages: list[dict[str, Any]] = []
+        if system:
+            full_messages.append({"role": "system", "content": system})
+        full_messages.extend(messages)
+
+        payload: dict[str, Any] = {
+            "model": self._model_of(role),
+            "messages": full_messages,
+            "max_tokens": max_tokens,
+            "temperature": temperature,
+            "stream": False,
+        }
+        if tools:
+            payload["tools"] = tools
+
+        result = self._dispatch(role, payload,
+                                record_extra={"messages": messages, "system": system, "tools": tools,
+                                              "messages_sha256": _sha256(
+                                                  [system or "", json.dumps(messages, ensure_ascii=False, sort_keys=True),
+                                                   json.dumps(tools or [], ensure_ascii=False, sort_keys=True)])})
+        body = result["body"]
+        try:
+            message = body["choices"][0]["message"]
+        except (KeyError, IndexError, TypeError) as exc:
+            raise LlmError(provider, f"响应结构异常：{exc}", body=json.dumps(body)[:800]) from exc
+
+        text = message.get("content") or ""
+        calls = message.get("tool_calls") or []
+        self._augment_record(result["record_path"], {"response_text": text, "tool_calls": calls})
+        return ConverseResult(text=text, blocks=[], stop_reason=message.get("finish_reason"),
+                              provider=provider, model=body.get("model", result["model"]),
+                              usage=body.get("usage", {}), latency_ms=result["latency_ms"],
+                              record_path=result["record_path"], tool_calls=calls)
 
     def check(self) -> dict[str, Any]:
         """两家各发一句，确认密钥、网络、模型名都对。不写记录。"""

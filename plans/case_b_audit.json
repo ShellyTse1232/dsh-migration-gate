@@ -1,0 +1,23 @@
+{
+  "name": "case-b-audit",
+  "max_turns": 5,
+  "agents": [
+    {
+      "role": "architect",
+      "task": "读 cases/case_b_clock/constraints.json 与 devices/stm32f407vgt6.json。核对两件事：(1) 约束里用到的时钟常数（sysclk/apb1/apb2/pll 各字段/分频）在器件文件里是否都有对应值，且 devices 的 source.verification 里是否都有该字段的证据条目；(2) pins_mapping 里每一条的 alt_function 与 alt_function_source 是否齐全。输出严格 JSON：{\"covered\": [字段], \"missing\": [字段], \"notes\": [问题]}。只依据这两个文件，不要调用门禁工具。",
+      "tools": [
+        "read_file",
+        "list_files"
+      ]
+    },
+    {
+      "role": "runner",
+      "task": "对案例 B 依次调用工具：run_gate(constraints=cases/case_b_clock/constraints.json, old=cases/case_b_clock/old_device.json, elf=cases/case_b_clock/fw.elf, device=devices/stm32f407vgt6.json)、run_clock_tree(同上 constraints/device)、run_fw_size(elf 与 device 同上, constraints 同上)。先把三个工具都调用完，再写简短结论：总判决、时钟关键数字、体积占用。数字只能来自工具输出，不要自己计算。",
+      "tools": [
+        "run_gate",
+        "run_clock_tree",
+        "run_fw_size"
+      ]
+    }
+  ]
+}
