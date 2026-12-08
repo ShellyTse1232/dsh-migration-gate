@@ -20,7 +20,7 @@ CLI 文档也写明：`online` 不能作为 `mode switch` 的目标，只有重�
 **影响**：之前那组像素实验，实际是在 half-offline 下做的。这恰好是 eprj3 本地工程的
 正式使用模式，所以结论不变；但"offline 未验证"那句作废——**测的就是它**。
 
-已更正 `README.md` 第 9 节第 7 条与 `docs/FORMAT-NOTES.md` 第三节。
+已更正 `README.md` 第 10 节第 7 条与 `docs/FORMAT-NOTES.md` 第三节。
 
 **运维含义**：本地工程与云端在线是两种运行模式。切到 half-offline 后，**新建会话**拿到的是
 匿名占位身份（`username: "LCSC"`），而**已登录的窗口保留自己的登录态**——不会把人踢下线。

@@ -18,7 +18,7 @@ skill 里写清了三件 harness 层面必须知道的事：
 
 ## 2. 模型路由：为什么不用 dsh-model-router
 
-README 5.4 记录过实测结论：`dsh-model-router` 0.1.1 装得上但一启用就打断子代理委派，
+README 第 7 节记录过实测结论：`dsh-model-router` 0.1.1 装得上但一启用就打断子代理委派，
 而且不提供 MiniMax 路由。所以本项目没有等插件修好，而是把路由做进了流程本身：
 `tools/model_router.py`。
 

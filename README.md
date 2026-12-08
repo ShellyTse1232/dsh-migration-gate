@@ -110,7 +110,25 @@ CAN 500000 bps @ 42.000MHz：prescaler=6 BS1=11 BS2=2 SJW=4 → 85.71% 采样点
 核完（16 条证据写进 `source.verification`）并补上真实固件之后，**同一套代码给出 PASS**。
 变的不是算法，是证据。
 
-## 6. 双模型分工（DeepSeek + MiniMax）
+## 6. 目标与验收表
+
+这张表回答"要解决什么、怎么判定做没做到、现在到哪一步"。没做到的也写出来——读者可以逐条自己核对，
+不必相信结论。
+
+| # | 目标 | 判定方式 | 当前结果 | 证据 |
+| --- | --- | --- | --- | --- |
+| 1 | 从真实 EDA 工程读出板级事实 | 把云端记录流还原成 `.eprj3`，由客户端导出网表，与云端原件逐字段对账（`--strict`） | 达成：177 元件 / 713 引脚 / 168 网络，结构差异 0、文本差异 0；5 页导出图逐像素一致 | `tools/epru2eprj3.py`、`tools/netlist_check.py`、[docs/FORMAT-NOTES.md](docs/FORMAT-NOTES.md) |
+| 2 | 型号错配必须被拦住 | 目标型号与工程实际型号不一致即判 FAIL，并跳过后续计算 | 达成：案例 A 判 FAIL，时钟与体积两段标记跳过；真实工程上 `STM32F407VET6TR ≠ STM32F407VGT6` 由门禁自己抓出（记录见 [docs/DEVLOG.md](docs/DEVLOG.md)） | `tools/gate.py`、`cases/case_a/` |
+| 3 | 时钟树重算 | PLL 反算 + 总线分频 + 上下限逐项核对；器件常数未核实时只出 PENDING | 部分达成：F407 已核实（16 条手册核对记录），案例 B 与 E 的时钟段 PASS；F103 的器件文件没有 clock 段，案例 C 与 D 的时钟段是 PENDING | `tools/clock_tree.py`、`devices/stm32f407vgt6.json`、`devices/stm32f103c8t6.json` |
+| 4 | CAN 位时序重算 | 在给定 PCLK1 上反算 prescaler/BS1/BS2/SJW，按 87.5% 采样点排序 | 部分达成：F407 达成（案例 B：500 kbps，采样点 85.71%，偏差 1.79%）；F103 同第 3 条 | `tools/clock_tree.py`、`cases/case_b_clock/` |
+| 5 | 引脚复用能力有来源 | 逐条核对 ST 官方开放引脚数据；AF 编号取自数据手册 Table 9 并记录页码 | 部分达成：案例 B 用到的 4 个引脚（PA11/PA12/PB8/PB9）逐条有来源；其他引脚要按同样方式补 | `tools/pin_check.py`、`devices/evidence/` |
+| 6 | 固件体积门禁 | 解析真实 ELF，按"只读段 + 已加载可写段"算 Flash/RAM 占用与余量，超预算判 FAIL | 达成：案例 C 实测 94,140 B，超预算 28,604 B 判 FAIL；案例 D 实测 3,216 B，余量 62,320 B 判 PASS | `tools/fw_size.py`、`cases/case_c_size/`、`cases/case_d_fit/` |
+| 7 | 缺证据不得放行 | 缺输入或常数未核实时判 PENDING，且不得降级为 PASS | 达成：案例 E 型号一致但未核实 → PENDING，没有 ELF，体积段 → PENDING | `tools/gate.py`、`cases/case_e_real_project/` |
+| 8 | 结论可复现 | 一条命令跑完单元测试与全部案例，逐案比对预期判决 | 达成：77 项测试通过，5/5 案例的实际判决与预期一致 | `tools/verify.py`、`cases/ACCEPTANCE.md` |
+| 9 | 模型不参与计算 | 判决字段与退出码只来自 `tools/gate.py`；模型只能读工具输出 | 达成：`tools/migrate.py` 的总判决取自门禁结果，模型输出不进 verdict | `tools/migrate.py`、`tools/model_router.py` |
+| 10 | 两家模型都真的被调用过 | 每次调用落盘：请求与响应全文、用量、耗时、prompt 的 SHA-256 | 达成：`runs/` 下有 DeepSeek 与 MiniMax 的逐次记录 | `runs/`、[docs/PARALLEL.md](docs/PARALLEL.md) |
+
+## 7. 双模型分工（DeepSeek + MiniMax）
 
 `tools/model_router.py` 是一张写死的角色表，不是配置文件：
 
@@ -138,9 +156,9 @@ runs/<时间戳>-<标签>/
 ```
 
 **为什么不用 `dsh-model-router`**：0.1.1 在本机 DSH 上会打断子代理委派，且不提供 MiniMax 路由
-（见第 9 节）。与其等插件修好，不如把路由做进流程——顺便让"哪一步用哪家模型"变成可 diff 的代码。
+（见第 11 节）。与其等插件修好，不如把路由做进流程——顺便让"哪一步用哪家模型"变成可 diff 的代码。
 
-## 7. 它还是一个 DSH Agent
+## 8. 它还是一个 DSH Agent
 
 仓库自带 skill：`.dsh/skills/migration-gate/SKILL.md`。任何在这个目录启动的 DSH 会话都能直接调用它，
 里面写了什么时候该跑、什么时候该拒绝、以及三条不许破的规矩。
@@ -148,7 +166,29 @@ runs/<时间戳>-<标签>/
 DSH 侧的模型授权细节（为什么"已经在跑的会话"加不进 MiniMax、新会话怎么授权）写在这里：
 [docs/DSH-INTEGRATION.md](docs/DSH-INTEGRATION.md)。
 
-## 8. 复现
+## 9. 复现
+
+### 9.1 环境与安装
+
+| 依赖 | 是否必需 | 说明 |
+| --- | --- | --- |
+| Python | 必需 | 本仓库在 3.10.8 上实测，其他版本未验证 |
+| pytest | 跑测试时必需 | `python -m pip install pytest`；`tools/` 下的工具只用标准库 |
+| `DEEPSEEK_API_KEY`、`MINIMAX_CN_API_KEY` | 否 | 只有带模型的流程需要（`tools/migrate.py`、`tools/agent_fanout.py`、`verify.py` 的第三段）；不设也能跑完全部确定性判据 |
+| 嘉立创 EDA 专业版客户端 | 否 | 只有读取 `.eprj3`、导出网表那条链路需要（实测 v4.1.126）；五个案例不需要 |
+| ARM 交叉工具链 | 否 | 只有重新构建案例固件时需要，见 [docs/BUILD.md](docs/BUILD.md) |
+
+```powershell
+git clone https://github.com/ShellyTse1232/dsh-migration-gate.git
+cd dsh-migration-gate
+python -m pip install pytest
+python tools/verify.py --skip-models
+```
+
+最后一条命令依次跑单元测试与五个案例，把结果写进 `cases/ACCEPTANCE.md`，并逐案核对实际判决与
+预期是否一致；全部一致时退出码为 0。
+
+### 9.2 验证整个仓库
 
 ```powershell
 # 一条命令验证整个仓库：单元测试 → 案例验收 → 双厂商连通性
@@ -158,7 +198,7 @@ python tools/verify.py
 python tools/verify.py --skip-models
 ```
 
-单项：
+### 9.3 单项
 
 ```powershell
 python tools/gate.py --constraints cases/case_b_clock/constraints.json --old cases/case_b_clock/old_device.json
@@ -167,9 +207,11 @@ python tools/migrate.py --constraints cases/case_b_clock/constraints.json --old 
 python tools/eda_import.py --sch hardware/easyduino/STM32F103_Bluepill.kicad_sch --out /tmp/design.json
 ```
 
+### 9.4 退出码与编码
+
 退出码：`PASS=0 / FAIL=1 / PENDING=2`。Windows 控制台若中文乱码，先 `chcp 65001`。
 
-## 9. 已知限制（不藏着）
+## 10. 已知限制（不藏着）
 
 1. **F407 的芯片上限已核实，F103 还没有。** F407 有 16 条带页码的核对记录；F103 器件文件没有
    clock 段，所以案例 C/D 的时钟判据仍是 PENDING（不影响体积判据）。要补 F103，需要 RM0008。
@@ -191,16 +233,16 @@ python tools/eda_import.py --sch hardware/easyduino/STM32F103_Bluepill.kicad_sch
    p.185；SRAM 192 Kbytes，p.21，引文与页码写进 `devices/stm32f407vet6.json`）；
    立创器件库对 `C5269943` 未返回 description，因此没有采用库数据。
 
-## 10. 依赖核查结论（实测，不是推断）
+## 11. 依赖核查结论（实测，不是推断）
 
 | 依赖 | 结论 |
 | --- | --- |
-| `dsh-embedded-kit` | npm 上不存在（404）。`clock_tree` / `fw_size` 由本仓库自行实现，纯标准库、有测试。 |
-| `easyeda-agent-dsh` | npm 上不存在（404）。没有现成的"读嘉立创工程"插件，所以本仓库走 KiCad 源文件解析这条路。 |
+| `dsh-embedded-kit` | DSH 插件存在（本机实测 0.2.1，提供 8 个工具）。本仓库不依赖它：`tools/clock_tree.py` 与 `tools/fw_size.py` 是自带的纯标准库实现并带测试，不装插件也能复现全部案例。 |
+| 读嘉立创工程的方式 | 没有采用第三方插件，直接调用嘉立创 EDA 专业版客户端自带的 CLI 读工程、导出网表；`tools/eda_import.py` 的 KiCad 解析只作为保留样例，不是主路径。 |
 | `dsh-model-router` | 0.1.1 可装但启用后打断子代理委派，且不提供 MiniMax 路由；已由 `tools/model_router.py` 取代。 |
 | 立创 EDA 工程获取 | 客户端 v4.1.126 已安装并可用。云端工程不直接给本地文件夹：本仓库把云端记录流 `.epru` 还原成 `.eprj3`（`tools/epru2eprj3.py`），再由客户端导出网表逐字段对账。 |
 
-## 11. 目录
+## 12. 目录
 
 ```
 tools/            确定性工具 + 路由 + 编排 + 并行执行 + 验收 + 立创工程链路
