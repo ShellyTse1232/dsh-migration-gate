@@ -167,6 +167,14 @@ CLI 也写明：`online` **不能**作为 `mode switch` 的目标，只有重新
 | 已经登录的窗口 | **保持自己的登录态**（`eda.sys_Environment.getUserInfo()` 仍返回真实账号） |
 | 之后新建的会话 | 匿名占位身份（`username: "LCSC"`，uuid 为占位值） |
 
+⚠️ 两个指标会打架，别只看一个：
+
+- CLI `mode query` → `HALF_OFFLINE`
+- 客户端自身的 `eda.sys_Environment.isOnlineMode()` → **`true`**
+
+也就是说"CLI 的运行模式"和"客户端是否在线"不是同一个开关，二者的对应关系尚未查清。
+不要拿 CLI 的 `mode` 当"客户端已离线"的证据。
+
 所以"看起来像被登出"只发生在**新建会话**上，不会把已登录的窗口踢下线。
 
 因此上面那组像素实验**是在 half-offline 下做的**——而这正是 eprj3 本地工程的正式使用模式。
