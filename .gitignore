@@ -226,3 +226,6 @@ __marimo__/
 
 # 中间研究产物（脚手架，结论已写进 docs 与 cases）
 research/
+
+# 立创 EDA 重建工程与两侧网表（可由 tools/epru2eprj3.py 重建；含第三方工程的派生数据，不入库）
+runs/eprj3/
