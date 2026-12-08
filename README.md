@@ -182,9 +182,10 @@ python tools/eda_import.py --sch hardware/easyduino/STM32F103_Bluepill.kicad_sch
 5. **器件证据清单见 [docs/DEVICE-VERIFICATION.md](docs/DEVICE-VERIFICATION.md)**：哪些常数已有官方数据、哪些还缺、怎么补。
 6. **工具链不进仓库。** 本地构建链路（xPack GCC 15.2.1 + ST 官方示例）已实测跑通，
    步骤与踩坑记录在 [docs/BUILD.md](docs/BUILD.md)；案例 D 就是这条链路编出来的 ELF。
-7. **立创 EDA 的 `up` 字段在本地工程里不生效。** 打开 `.eprj3` 会把整个客户端切到
-   half-offline（`online` 不能作为 `mode switch` 的目标，只能重新登录回去）。该模式下实测
-   读取端不做翻转，重建件必须按云端 Y 向下坐标写（`--flip-mode off`），5 页 PNG 逐像素一致。
+7. **立创 EDA 的 `up` 字段在本地工程里不生效。** 打开 `.eprj3` 会把客户端运行模式切到
+   half-offline（`online` 不能作为 `mode switch` 的目标）。已登录窗口保留登录态，
+   但该模式下**新建的会话是匿名占位身份**。实测该模式读取端不做翻转，重建件必须按云端
+   Y 向下坐标写（`--flip-mode off`），5 页 PNG 逐像素一致。
    详见 [docs/FORMAT-NOTES.md](docs/FORMAT-NOTES.md) 第三节。
 8. **器件容量有两条来源，级别不同。** F407 的容量取自 DS8626 原文（订货码 `E = 512 Kbytes`，
    p.185；SRAM 192 Kbytes，p.21，引文与页码写进 `devices/stm32f407vet6.json`）；

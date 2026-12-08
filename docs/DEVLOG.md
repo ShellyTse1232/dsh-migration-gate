@@ -22,8 +22,9 @@ CLI 文档也写明：`online` 不能作为 `mode switch` 的目标，只有重�
 
 已更正 `README.md` 第 9 节第 7 条与 `docs/FORMAT-NOTES.md` 第三节。
 
-**运维含义**：本地工程与云端在线是互斥的。切到 half-offline 后云端身份变成占位值，
-看起来像被登出；回 online 只能重新登录一次，且没有可脚本化的入口。
+**运维含义**：本地工程与云端在线是两种运行模式。切到 half-offline 后，**新建会话**拿到的是
+匿名占位身份（`username: "LCSC"`），而**已登录的窗口保留自己的登录态**——不会把人踢下线。
+回 online 需要重新登录，且没有可脚本化的入口（`mode switch` 不接受 `online`）。
 
 ---
 
