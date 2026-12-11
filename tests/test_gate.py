@@ -59,11 +59,16 @@ def verified_device_file(tmp_path):
 
 
 def firmware_c(tmp_path, name="fw.c", signal="CAN1_TX", pin="PB9", mcu="STM32F407VGT6"):
+    """示例固件：引脚表 + 与 clock_ok() 一致的 PLL/总线分频（真实寄存器写法）。"""
     text = (
         '#define TARGET_MCU "' + mcu + '"\n'
         'static const pin_cfg_t g_pin_cfg[] = {\n'
         '    {"' + signal + '", "' + pin + '", 9},\n'
         '};\n'
+        "RCC_PLLCFGR = (8UL << 0) | (336UL << 6) | (0UL << 16) | (1UL << 22) | (7UL << 24);\n"
+        "cfgr |= (0UL << 4);\n"
+        "cfgr |= (5UL << 10);\n"
+        "cfgr |= (4UL << 13);\n"
     )
     p = tmp_path / name
     p.write_text(text, encoding="utf-8")
@@ -247,3 +252,171 @@ def test_report_is_json_serialisable(tmp_path):
     rep = gate.run(constraints(tmp_path), old_device(tmp_path, "STM32F103C8T6"),
                    None, DEVICE_PATH)
     json.dumps(rep, ensure_ascii=False)
+
+
+# ------------------------------------------------------------ 固件时钟 / CAN
+
+#: 真实 1.ioc 的关键片段（值都是实测值，转义写法照 CubeMX 原样）。
+IOC_FIXTURE = (
+    "Mcu.CPN=STM32F407VET6\n"
+    "PB8.Signal=CAN1_RX\n"
+    "RCC.HSE_VALUE=25000000\n"
+    "RCC.PLLM=25\n"
+    "RCC.PLLN=336\n"
+    "RCC.PLLQ=7\n"
+    "RCC.SYSCLKFreq_VALUE=168000000\n"
+    "RCC.AHBFreq_Value=168000000\n"
+    "RCC.APB1Freq_Value=42000000\n"
+    "RCC.APB2Freq_Value=84000000\n"
+    "RCC.VCOInputFreq_Value=1000000\n"
+    "RCC.VCOOutputFreq_Value=336000000\n"
+    "RCC.PLLCLKFreq_Value=168000000\n"
+    "RCC.PLLQCLKFreq_Value=48000000\n"
+    "RCC.APB1CLKDivider=RCC_HCLK_DIV4\n"
+    "RCC.APB2CLKDivider=RCC_HCLK_DIV2\n"
+    "CAN1.Prescaler=\\ 6\n"
+    "CAN1.BS1=CAN_BS1_3TQ\n"
+    "CAN1.BS2=CAN_BS2_3TQ\n"
+    "CAN1.CalculateBaudRate=1000000\n"
+)
+
+
+def ioc_constraints(tmp_path, baud=1000000, sample=None):
+    clock = clock_ok()
+    clock["hse_hz"] = 25000000
+    clock["pll"] = {"source": "HSE", "m": 25, "n": 336, "p": 2, "q": 7}
+    can = {"baudrate_bps": baud}
+    if sample is not None:
+        can["sample_point_pct"] = sample
+    clock["can_bit_timing"] = can
+    return constraints(tmp_path, part="STM32F407VET6", verified=True, extra={
+        "clock_requirements": clock,
+        "pins_mapping": [{"signal": "CAN1_RX", "target_pin": "PB8", "board_net": "CAN1_RX"}],
+        "board_pins": [{"name": "PB8", "net": "CAN1_RX"}],
+        "firmware": {"pins": "fw.ioc"},
+    })
+
+
+def test_firmware_can_baud_matches(tmp_path):
+    (tmp_path / "fw.ioc").write_text(IOC_FIXTURE, encoding="utf-8")
+    rep = gate.run(ioc_constraints(tmp_path, baud=1000000),
+                   old_device(tmp_path, "STM32F407VET6"),
+                   None, DEVICE_PATH)
+    assert stages_of(rep)["固件适配性"]["verdict"] == gate.PASS, stages_of(rep)["固件适配性"]
+
+
+def test_firmware_can_baud_mismatch_fails(tmp_path):
+    (tmp_path / "fw.ioc").write_text(IOC_FIXTURE, encoding="utf-8")
+    rep = gate.run(ioc_constraints(tmp_path, baud=500000),
+                   old_device(tmp_path, "STM32F407VET6"),
+                   None, DEVICE_PATH)
+    stage = stages_of(rep)["固件适配性"]
+    assert stage["verdict"] == gate.FAIL
+    assert any("波特率" in r and "1000000" in r for r in stage["reasons"])
+
+
+def test_firmware_sample_point_target_enforced(tmp_path):
+    (tmp_path / "fw.ioc").write_text(IOC_FIXTURE, encoding="utf-8")
+    rep = gate.run(ioc_constraints(tmp_path, baud=1000000, sample=87.5),
+                   old_device(tmp_path, "STM32F407VET6"), None, DEVICE_PATH)
+    stage = stages_of(rep)["固件适配性"]
+    assert stage["verdict"] == gate.FAIL
+    assert any("采样点" in r for r in stage["reasons"])
+
+
+def test_ioc_self_inconsistent_fails(tmp_path):
+    bad = IOC_FIXTURE.replace("RCC.APB1Freq_Value=42000000",
+                              "RCC.APB1Freq_Value=40000000")
+    (tmp_path / "fw.ioc").write_text(bad, encoding="utf-8")
+    rep = gate.run(ioc_constraints(tmp_path), old_device(tmp_path, "STM32F407VET6"),
+                   None, DEVICE_PATH)
+    stage = stages_of(rep)["固件适配性"]
+    assert stage["verdict"] == gate.FAIL
+    assert any("自相矛盾" in r for r in stage["reasons"])
+
+
+def test_c_firmware_clock_mismatch_fails(tmp_path):
+    (tmp_path / "fw.c").write_text(
+        '#define TARGET_MCU "STM32F407VGT6"\n'
+        'static const pin_cfg_t t[] = { {"CAN1_TX", "PB9", 9} };\n'
+        "RCC_PLLCFGR = (25UL << 0) | (336UL << 6) | (0UL << 16) | (1UL << 22) | (7UL << 24);\n"
+        "cfgr |= (0UL << 4);\ncfgr |= (5UL << 10);\ncfgr |= (4UL << 13);\n",
+        encoding="utf-8")
+    rep = gate.run(fw_constraints(tmp_path), old_device(tmp_path, "STM32F407VGT6"),
+                   None, DEVICE_PATH)
+    stage = stages_of(rep)["固件适配性"]
+    assert stage["verdict"] == gate.FAIL
+    assert any("PLL_M" in r for r in stage["reasons"])
+
+
+# ------------------------------------------------------------ 旧板 → 新板
+
+def board_device(tmp_path, pins, name="old.json", part="STM32F407VGT6"):
+    data = {"mcu": {"part_number": part},
+            "_provenance": {"kind": "synthetic"},
+            "board_pins": [{"name": p, "net": n} for p, n in pins.items()]}
+    return write(tmp_path, name, data)
+
+
+def new_board(tmp_path, pins, kind="synthetic", name="new.json"):
+    data = {"_provenance": {"kind": kind},
+            "board_pins": [{"name": p, "net": n} for p, n in pins.items()]}
+    return write(tmp_path, name, data)
+
+
+def board_constraints(tmp_path, mapping=None):
+    return constraints(tmp_path, extra={
+        "pins_mapping": mapping or [],
+        "board_pins": [{"name": "PA2", "net": "USART2_TX"}, {"name": "PA3", "net": ""}],
+    })
+
+
+def test_board_change_undeclared_fails(tmp_path):
+    rep = gate.run(
+        board_constraints(tmp_path),
+        board_device(tmp_path, {"PA2": "USART2_TX", "PA3": ""}),
+        None, DEVICE_PATH,
+        new_board(tmp_path, {"PA2": "", "PA3": "USART2_TX"}))
+    stage = stages_of(rep)["旧板→新板变化"]
+    assert stage["verdict"] == gate.FAIL
+    assert rep["migration"]["verdict"] == gate.FAIL
+    assert {c["pin"] for c in rep["board_change"]} == {"PA2", "PA3"}
+
+
+def test_board_change_declared_passes(tmp_path):
+    rep = gate.run(
+        board_constraints(tmp_path, [{"signal": "USART2_TX", "target_pin": "PA3",
+                                      "previous_pin": "PA2", "board_net": "USART2_TX"}]),
+        board_device(tmp_path, {"PA2": "USART2_TX", "PA3": ""}),
+        None, DEVICE_PATH,
+        new_board(tmp_path, {"PA2": "", "PA3": "USART2_TX"}))
+    stage = stages_of(rep)["旧板→新板变化"]
+    assert stage["verdict"] == gate.PASS, stage
+
+
+def test_board_change_missing_provenance_is_pending(tmp_path):
+    p = new_board(tmp_path, {"PA2": "", "PA3": "USART2_TX"})
+    data = json.loads(p.read_text(encoding="utf-8"))
+    data.pop("_provenance")
+    p.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+    rep = gate.run(board_constraints(tmp_path),
+                   board_device(tmp_path, {"PA2": "USART2_TX", "PA3": ""}),
+                   None, DEVICE_PATH, p)
+    assert stages_of(rep)["旧板→新板变化"]["verdict"] == gate.PENDING
+
+
+def test_board_change_needs_old_board_pins(tmp_path):
+    old = {"mcu": {"part_number": "STM32F407VGT6"}, "_provenance": {"kind": "synthetic"}}
+    rep = gate.run(board_constraints(tmp_path), write(tmp_path, "old.json", old),
+                   None, DEVICE_PATH,
+                   new_board(tmp_path, {"PA2": "", "PA3": "USART2_TX"}))
+    assert stages_of(rep)["旧板→新板变化"]["verdict"] == gate.PENDING
+
+
+def test_no_new_board_yields_migration_pending(tmp_path):
+    rep = gate.run(board_constraints(tmp_path),
+                   board_device(tmp_path, {"PA2": "USART2_TX", "PA3": ""}),
+                   None, DEVICE_PATH)
+    assert "旧板→新板变化" not in stages_of(rep)
+    assert rep["migration"]["requested"] is False
+    assert rep["migration"]["verdict"] == gate.PENDING

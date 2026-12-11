@@ -59,6 +59,7 @@ def run_one(case_dir: Path) -> dict:
     spec = load_case(case_dir)
     constraints = resolve(case_dir, spec.get("constraints"))
     old = resolve(case_dir, spec.get("old"))
+    new = resolve(case_dir, spec.get("new"))
     elf = resolve(case_dir, spec.get("elf"))
     device = resolve(case_dir, spec.get("device") or "../../devices/stm32f407vgt6.json")
 
@@ -67,7 +68,7 @@ def run_one(case_dir: Path) -> dict:
                 "error": f"约束文件不存在：{constraints}", "expect": spec.get("expect", {}),
                 "actual": None, "stages": {}, "match": False}
 
-    report = gate_mod.run(constraints, old, elf, device)
+    report = gate_mod.run(constraints, old, elf, device, new)
     actual = report["verdict"]
     stages = {s["stage"]: ("跳过" if s.get("skipped") else s["verdict"]) for s in report["stages"]}
 

@@ -4,6 +4,40 @@
 
 ---
 
+## 2026-12-11 · 七道判据：固件侧时钟/CAN 与旧板→新板变化
+
+### 做了什么
+
+- **固件侧不再只读引脚。** `tools/fw_pins.py` 现在从 `.ioc` 抽 `RCC.*`（HSE / PLLM/N/Q / APB 分频 /
+  派生频率）与 `CAN1.*`（Prescaler / BS1 / BS2 / CalculateBaudRate），从 C 固件抽 `RCC_PLLCFGR` 位段与
+  `cfgr |=` 写；`gate.py` 做三方对账（约束 vs 固件 vs 复算），并检查 `.ioc` 的派生频率能不能被
+  HSE/M/N/P 复算出来。
+- **新增第七道判据「旧板→新板变化」。** `--new` 接 `enet_facts.py` 生成的 `new_board.json`；
+  旧板→新板网络 diff 里变化的脚必须被 `pins_mapping` 声明（`target_pin` 或 `previous_pin`），
+  新板网络必须与 `board_net` 一致。没有 `--new` 时这条不执行，报告写明「迁移结论 PENDING」。
+- `tools/enet_facts.py` 现在输出完整 `board_pins`（引脚→网络），并支持 `--provenance project|synthetic`。
+- 契约清理：删 `elapsed_electrical`；`previous_pin` / `change_kind` 真正被用上。
+- CI：`.github/workflows/verify.yml`（确定性部分 + 判决表进 job summary）。
+
+### 案例变化
+
+- **案例 G 的约束从 500 kbps 改为 1 Mbps。** 500k 与上游固件（`1.ioc`：1 Mbps、BS1/BS2=3TQ、
+  采样点 57.14%）对不上；改后 G 仍是 PASS。**这不是为了让案例变绿：旧值本身就是门禁抓出来的一个不一致。**
+- **案例 H**：同一份真实固件 + 500 kbps 约束 → `固件适配性` FAIL（约束 500k / 固件 1M / 复算 1M 并列）。
+- **案例 I**：合成 rev2（真实网表 PA2/PA3 网络对调）→ `旧板→新板变化` FAIL（板子改了、约束没声明）。
+  rev2 是合成件，`_provenance.kind=synthetic`，报告写明结论只对合成事实成立。
+
+### 为什么 N4 没做
+
+中断/DMA 判据需要 IRQn 表与 RM0090 的 DMA 请求表逐条录入并带页码；没有这两张表，判据只能恒 PENDING
+或靠编——两者都违反本仓库的规矩。所以这一条**明确不做**，理由与所需数据写在 `PLAN.local.md` §十五 N4-1。
+
+### 验证
+
+- `python tools/verify.py --skip-models`：106 项测试 + 9 案例，逐案判决与 `case.json` 一致，exit 0。
+
+---
+
 ## 2026-12-11 · 改名：`dsh-migration-gate` → `lceda-migration-gate`
 
 ### 为什么改（含两次自我更正）

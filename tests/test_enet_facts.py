@@ -95,3 +95,39 @@ def test_source_has_digest(tmp_path):
     p.write_text('{"components": {}}', encoding="utf-8")
     f = ef.facts(p, nl({"m": comp("U5", 4, **{"Manufacturer Part": "X"})}))
     assert len(f["_source"]["sha256"]) == 64
+
+
+def _named(pins: dict) -> dict:
+    return {
+        "props": {"Designator": "U5", "Manufacturer Part": "STM32F407VET6TR"},
+        "pinInfoMap": {str(i): {"name": name, "net": net}
+                       for i, (name, net) in enumerate(pins.items(), start=1)},
+    }
+
+
+def test_board_pins_maps_name_to_net(tmp_path):
+    p = tmp_path / "n.enet"
+    p.write_text("{}", encoding="utf-8")
+    f = ef.facts(p, nl({"m": _named({"PA2": "USART2_TX", "PA3": ""})}))
+    assert f["board_pins"] == [
+        {"name": "PA2", "net": "USART2_TX"},
+        {"name": "PA3", "net": ""},
+    ]
+
+
+def test_provenance_only_when_requested(tmp_path):
+    p = tmp_path / "n.enet"
+    p.write_text("{}", encoding="utf-8")
+    data = nl({"m": _named({"PA2": "USART2_TX"})})
+    assert "_provenance" not in ef.facts(p, data)
+
+    f = ef.facts(p, data, provenance="project")
+    assert f["_provenance"]["kind"] == "project"
+    assert f["_provenance"]["enet_sha256"] == f["_source"]["sha256"]
+
+    try:
+        ef.facts(p, data, provenance="guess")
+    except ValueError as exc:
+        assert "project / synthetic" in str(exc)
+    else:
+        raise AssertionError("未知来源类型应当抛错")

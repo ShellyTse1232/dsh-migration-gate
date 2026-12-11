@@ -71,7 +71,25 @@ def pick_mcu(nl: dict, designator: str | None = None) -> tuple[str, dict, str]:
     return cid, comp, reason
 
 
-def facts(path: Path, nl: dict, designator: str | None = None) -> dict:
+def board_pins(nl: dict, cid: str) -> list[dict]:
+    """主控的引脚 -> 网络表，按引脚名排序。
+
+    这是「旧板→新板」网表 diff 的原料：门禁拿它和另一版工程的事实逐脚比对。
+    只报网表里存在的引脚，没有网络的写成空串（未连线），不做任何推断。
+    """
+    comp = (nl.get("components") or {}).get(cid) or {}
+    out = []
+    for pin in (comp.get("pinInfoMap") or {}).values():
+        name = pin.get("name")
+        if not name:
+            continue
+        out.append({"name": name, "net": pin.get("net") or ""})
+    out.sort(key=lambda p: p["name"])
+    return out
+
+
+def facts(path: Path, nl: dict, designator: str | None = None,
+          provenance: str | None = None) -> dict:
     cid, comp, reason = pick_mcu(nl, designator)
     props = comp.get("props") or {}
 
@@ -99,7 +117,7 @@ def facts(path: Path, nl: dict, designator: str | None = None) -> dict:
         if hit:
             crystals.append({"designator": d, "value": hit})
 
-    return {
+    result = {
         "_comment": "由 tools/enet_facts.py 从真实工程网表生成；只含网表里存在的字段。",
         "_source": {
             "enet": str(path),
@@ -123,14 +141,27 @@ def facts(path: Path, nl: dict, designator: str | None = None) -> dict:
             "device_ref": None,
         },
         "crystals": crystals,
+        "board_pins": board_pins(nl, cid),
     }
+    if provenance:
+        if provenance not in ("project", "synthetic"):
+            raise ValueError(f"未知的来源类型：{provenance}（只认识 project / synthetic）")
+        result["_provenance"] = {
+            "kind": provenance,
+            "enet_sha256": result["_source"]["sha256"],
+            "generated_by": "tools/enet_facts.py",
+            "note": "网表由客户端导出；工程本体不在仓库内，此处只保留推导结果与摘要。",
+        }
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="网表 → 门禁硬件事实（old_device.json）")
+    ap = argparse.ArgumentParser(description="网表 → 门禁硬件事实（old_device.json / new_board.json）")
     ap.add_argument("enet")
     ap.add_argument("--out", required=True)
     ap.add_argument("--designator", default=None, help="显式指定主控位号，如 U3")
+    ap.add_argument("--provenance", default=None, choices=["project", "synthetic"],
+                    help="写入 _provenance.kind（真实工程导出用 project；派生/合成件用 synthetic）")
     args = ap.parse_args(argv)
 
     path = Path(args.enet)
@@ -139,7 +170,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     try:
         nl = load(path)
-        out = facts(path, nl, args.designator)
+        out = facts(path, nl, args.designator, args.provenance)
     except ValueError as exc:
         print(f"[FAIL] {exc}", file=sys.stderr)
         return 2

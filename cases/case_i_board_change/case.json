@@ -1,0 +1,19 @@
+{
+  "title": "案例 I：板子改了，约束与固件都没跟上",
+  "description": "同一块真板派生出的 rev2（PA2/PA3 网络对调，合成件）。约束 pins_mapping 没声明这次改动 → 「旧板→新板变化」判 FAIL。这条判据旧版六道判据看不见：旧版对同一输入仍 PASS。",
+  "constraints": "constraints.json",
+  "old": "old_device.json",
+  "new": "new_board.json",
+  "elf": "../../hardware/epoch20/firmware/epoch_main.elf",
+  "device": "../../devices/stm32f407vet6.json",
+  "expect": {
+    "verdict": "FAIL",
+    "stages": {
+      "旧板→新板变化": "FAIL",
+      "引脚占用与复用": "PASS",
+      "固件适配性": "PASS",
+      "时钟与 CAN 位时序": "PASS",
+      "固件体积": "PASS"
+    }
+  }
+}

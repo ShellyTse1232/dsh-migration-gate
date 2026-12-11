@@ -1,0 +1,32 @@
+name: verify
+
+# 门禁的「门」：本地 pre-commit 挡不住的，CI 挡住合并。
+# 只跑确定性部分（不需要任何 API Key）；模型连通性验证仍留在本地 `verify.py` 全量模式。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  deterministic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install pytest
+        run: python -m pip install --upgrade pip pytest
+
+      - name: 单元测试 + 案例验收
+        run: python tools/verify.py --skip-models
+
+      - name: 逐案判决表
+        if: always()
+        run: |
+          # verify 已经会在判决不符时失败；这里只负责把表贴到 job summary，便于在 PR 上直接读。
+          python tools/run_cases.py --check > verdicts.md || true
+          { echo '## 门禁判决'; echo; cat verdicts.md; } >> "$GITHUB_STEP_SUMMARY"

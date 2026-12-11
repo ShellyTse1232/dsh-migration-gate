@@ -4,8 +4,10 @@
   "generated_at": null,
 
   "contract": {
-    "purpose": "软硬件改版迁移校验的唯一数据契约：上下游工具只读写本文件，不各自私存参数。",
+    "purpose": "软硬件约束迁移校验的唯一数据契约：上下游工具只读写本文件，不各自私存参数。",
     "no_fabrication_rule": "本文件不产生任何数值。value 为 null 表示未知，绝不允许用推测值填充；未知即 PENDING 并阻断放行。",
+    "sample_point_policy": "CAN 采样点 87.5% 是 CiA 惯例，不是硬限：本文件不设「低于 87.5% 即 FAIL」。只有显式填写 can_bit_timing.sample_point_pct 时，才按该目标（容差 2.5 个百分点）判定；否则只作提示。",
+    "field_discipline": "每个字段要么被判定引用、要么出现在报告里、要么删掉。电平/驱动能力需要对方器件数据，本门禁不承诺。",
     "verdict_enum": ["PASS", "FAIL", "PENDING"],
     "verdict_semantics": {
       "PASS": "所有判据均由确定性工具或已核实的手册数据支撑，且全部通过。",
@@ -52,27 +54,17 @@
       "peripheral": "CAN1",
       "target_pin": null,
       "alt_function": null,
-      "elapsed_electrical": {
-        "level_v": null,
-        "drive_ma": null,
-        "external_pullup_ohm": null
-      },
       "previous_pin": null,
       "change_kind": "unknown",
       "source": null,
       "verified": false,
-      "note": "引脚表每一条都必须回填 target_pin / alt_function / source；缺一即为 PENDING。"
+      "note": "引脚表每一条都必须回填 target_pin / alt_function / source；缺一即为 PENDING。previous_pin 用于「旧板→新板变化」判据声明被挪走的那根脚。"
     },
     {
       "signal": "CAN1_RX",
       "peripheral": "CAN1",
       "target_pin": null,
       "alt_function": null,
-      "elapsed_electrical": {
-        "level_v": null,
-        "drive_ma": null,
-        "external_pullup_ohm": null
-      },
       "previous_pin": null,
       "change_kind": "unknown",
       "source": null,
@@ -80,6 +72,18 @@
       "note": null
     }
   ],
+
+  "firmware": {
+    "pins": null,
+    "mcu": null,
+    "note": "固件侧声明来源：CubeMX .ioc（引脚 + RCC + CAN）或含引脚表/寄存器写入的 C 文件。抽不到时钟配置即 PENDING；CAN 只在固件真的声明时才硬比对。"
+  },
+
+  "new_source": {
+    "kind": null,
+    "enet_sha256": null,
+    "note": "提供 --new 时与 new_board._provenance 对账；不提供则为 null（此时迁移结论恒为 PENDING，只校验约束方案）。"
+  },
 
   "clock_requirements": {
     "sysclk_hz": null,

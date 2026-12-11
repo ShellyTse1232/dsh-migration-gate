@@ -1,0 +1,438 @@
+{
+  "_comment": "由 tools/enet_facts.py 从真实工程网表生成；只含网表里存在的字段。",
+  "_source": {
+    "enet": "runs/eprj3/EPOCH-20/netlist-local.enet（派生：PA2/PA3 网络对调）",
+    "sha256": "01c68ea0c8dd2ef328181a1bd4e999baa9003866cee9a2ca5d7c981335aa893b"
+  },
+  "_selection": {
+    "component_id": "gge117",
+    "designator": "U5",
+    "pins": 100,
+    "reason": "引脚数最多（100 脚）"
+  },
+  "mcu": {
+    "part_number": "STM32F407VET6TR",
+    "designator": "U5",
+    "vendor": "ST(意法半导体)",
+    "package": null,
+    "package_note": "网表只存封装的 uuid，不含封装名；需另查器件库才能填",
+    "lcsc": "C5269943",
+    "pin_count": 100,
+    "source": null,
+    "device_ref": null
+  },
+  "crystals": [
+    {
+      "designator": "X1",
+      "value": "25MHz ±10ppm 12pF"
+    }
+  ],
+  "board_pins": [
+    {
+      "name": "BOOT0",
+      "net": "BOOT0"
+    },
+    {
+      "name": "NRST",
+      "net": "NRST"
+    },
+    {
+      "name": "PA0",
+      "net": "U4_RF_TX"
+    },
+    {
+      "name": "PA1",
+      "net": "U4_RF_RX"
+    },
+    {
+      "name": "PA10",
+      "net": "U1_R485_RX"
+    },
+    {
+      "name": "PA11",
+      "net": "USB_DM"
+    },
+    {
+      "name": "PA12",
+      "net": "USB_DP"
+    },
+    {
+      "name": "PA13",
+      "net": "SWDIO"
+    },
+    {
+      "name": "PA14",
+      "net": "SWCLK"
+    },
+    {
+      "name": "PA15",
+      "net": "SPI3_CS"
+    },
+    {
+      "name": "PA2",
+      "net": "U2_R232_RX"
+    },
+    {
+      "name": "PA3",
+      "net": "U2_R232_TX"
+    },
+    {
+      "name": "PA4",
+      "net": "FLASH_CS"
+    },
+    {
+      "name": "PA5",
+      "net": "FLASH_SCK"
+    },
+    {
+      "name": "PA6",
+      "net": "FLASH_MISO"
+    },
+    {
+      "name": "PA7",
+      "net": "FLASH_MOSI"
+    },
+    {
+      "name": "PA8",
+      "net": "WS2812"
+    },
+    {
+      "name": "PA9",
+      "net": "U1_R485_TX"
+    },
+    {
+      "name": "PB0",
+      "net": ""
+    },
+    {
+      "name": "PB1",
+      "net": ""
+    },
+    {
+      "name": "PB10",
+      "net": "I2C2_SCL"
+    },
+    {
+      "name": "PB11",
+      "net": "I2C2_SDA"
+    },
+    {
+      "name": "PB12",
+      "net": "CAN_2_RX"
+    },
+    {
+      "name": "PB13",
+      "net": "SPI2_SCK"
+    },
+    {
+      "name": "PB14",
+      "net": ""
+    },
+    {
+      "name": "PB15",
+      "net": ""
+    },
+    {
+      "name": "PB2",
+      "net": "BOOT1"
+    },
+    {
+      "name": "PB3",
+      "net": ""
+    },
+    {
+      "name": "PB4",
+      "net": "TEST_LED"
+    },
+    {
+      "name": "PB5",
+      "net": "SPI3_MOSI"
+    },
+    {
+      "name": "PB6",
+      "net": "CAN_2_TX"
+    },
+    {
+      "name": "PB7",
+      "net": "I2C1_SDA"
+    },
+    {
+      "name": "PB8",
+      "net": "I2C1_SCL"
+    },
+    {
+      "name": "PB9",
+      "net": ""
+    },
+    {
+      "name": "PC0",
+      "net": ""
+    },
+    {
+      "name": "PC1",
+      "net": "SPI2_CS"
+    },
+    {
+      "name": "PC10",
+      "net": "SPI3_SCK"
+    },
+    {
+      "name": "PC11",
+      "net": "SPI3_MISO"
+    },
+    {
+      "name": "PC12",
+      "net": "U5_TEST_TX"
+    },
+    {
+      "name": "PC13",
+      "net": ""
+    },
+    {
+      "name": "PC14",
+      "net": ""
+    },
+    {
+      "name": "PC15",
+      "net": ""
+    },
+    {
+      "name": "PC2",
+      "net": "SPI2_MISO"
+    },
+    {
+      "name": "PC3",
+      "net": "SPI2_MOSI"
+    },
+    {
+      "name": "PC4",
+      "net": ""
+    },
+    {
+      "name": "PC5",
+      "net": ""
+    },
+    {
+      "name": "PC6",
+      "net": "U6_R485_TX"
+    },
+    {
+      "name": "PC7",
+      "net": "U6_R485_RX"
+    },
+    {
+      "name": "PC8",
+      "net": ""
+    },
+    {
+      "name": "PC9",
+      "net": ""
+    },
+    {
+      "name": "PD0",
+      "net": "CAN_1_RX"
+    },
+    {
+      "name": "PD1",
+      "net": "CAN_1_TX"
+    },
+    {
+      "name": "PD10",
+      "net": ""
+    },
+    {
+      "name": "PD11",
+      "net": ""
+    },
+    {
+      "name": "PD12",
+      "net": ""
+    },
+    {
+      "name": "PD13",
+      "net": ""
+    },
+    {
+      "name": "PD14",
+      "net": "R485_2_EN"
+    },
+    {
+      "name": "PD15",
+      "net": "R485_1_EN"
+    },
+    {
+      "name": "PD2",
+      "net": "U5_TEST_RX"
+    },
+    {
+      "name": "PD3",
+      "net": ""
+    },
+    {
+      "name": "PD4",
+      "net": ""
+    },
+    {
+      "name": "PD5",
+      "net": ""
+    },
+    {
+      "name": "PD6",
+      "net": ""
+    },
+    {
+      "name": "PD7",
+      "net": ""
+    },
+    {
+      "name": "PD8",
+      "net": "U3_R232_TX"
+    },
+    {
+      "name": "PD9",
+      "net": "U3_R232_RX"
+    },
+    {
+      "name": "PE0",
+      "net": "PE0"
+    },
+    {
+      "name": "PE1",
+      "net": "PE1"
+    },
+    {
+      "name": "PE10",
+      "net": "PE10"
+    },
+    {
+      "name": "PE11",
+      "net": "PE11"
+    },
+    {
+      "name": "PE12",
+      "net": "PE12"
+    },
+    {
+      "name": "PE13",
+      "net": "PE13"
+    },
+    {
+      "name": "PE14",
+      "net": "PE14"
+    },
+    {
+      "name": "PE15",
+      "net": "PE15"
+    },
+    {
+      "name": "PE2",
+      "net": "PE2"
+    },
+    {
+      "name": "PE3",
+      "net": "PE3"
+    },
+    {
+      "name": "PE4",
+      "net": "PE4"
+    },
+    {
+      "name": "PE5",
+      "net": "PE5"
+    },
+    {
+      "name": "PE6",
+      "net": "PE6"
+    },
+    {
+      "name": "PE7",
+      "net": "PE7"
+    },
+    {
+      "name": "PE8",
+      "net": "PE8"
+    },
+    {
+      "name": "PE9",
+      "net": "PE9"
+    },
+    {
+      "name": "PH0",
+      "net": "OSC_IN"
+    },
+    {
+      "name": "PH1",
+      "net": "OSC_OUT"
+    },
+    {
+      "name": "VBAT",
+      "net": "VCC"
+    },
+    {
+      "name": "VCAP_1",
+      "net": "$2N590"
+    },
+    {
+      "name": "VCAP_2",
+      "net": "$2N591"
+    },
+    {
+      "name": "VDD",
+      "net": "VCC"
+    },
+    {
+      "name": "VDD",
+      "net": "VCC"
+    },
+    {
+      "name": "VDD",
+      "net": "VCC"
+    },
+    {
+      "name": "VDD",
+      "net": "VCC"
+    },
+    {
+      "name": "VDD",
+      "net": "VCC"
+    },
+    {
+      "name": "VDD",
+      "net": "VCC"
+    },
+    {
+      "name": "VDDA",
+      "net": "VCC"
+    },
+    {
+      "name": "VREF+",
+      "net": "$2N663"
+    },
+    {
+      "name": "VSS",
+      "net": "GND"
+    },
+    {
+      "name": "VSS",
+      "net": "GND"
+    },
+    {
+      "name": "VSS",
+      "net": "GND"
+    },
+    {
+      "name": "VSS",
+      "net": "GND"
+    },
+    {
+      "name": "VSSA",
+      "net": "GND"
+    }
+  ],
+  "_provenance": {
+    "kind": "synthetic",
+    "enet_sha256": "01c68ea0c8dd2ef328181a1bd4e999baa9003866cee9a2ca5d7c981335aa893b",
+    "generated_by": "tools/enet_facts.py",
+    "note": "由真实网表 netlist-local.enet 交换 PA2(U2_R232_TX) 与 PA3(U2_R232_RX) 的网络得到，其余引脚未动。用来验证「旧板→新板变化」判据，不是真实改版工程。"
+  }
+}

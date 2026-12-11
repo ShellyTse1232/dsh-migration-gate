@@ -1,0 +1,18 @@
+{
+  "title": "案例 H：真实固件的 CAN 配置与约束不一致",
+  "description": "同一份真实 1.ioc（CAN 1 Mbps、BS1/BS2=3TQ、采样点 57.14%）对 500 kbps 的约束。旧版门禁只看引脚，会放行；固件侧时钟/CAN 入判据后判 FAIL。",
+  "constraints": "constraints.json",
+  "old": "old_device.json",
+  "elf": "../../hardware/epoch20/firmware/epoch_main.elf",
+  "device": "../../devices/stm32f407vet6.json",
+  "expect": {
+    "verdict": "FAIL",
+    "stages": {
+      "型号一致性": "PASS",
+      "引脚占用与复用": "PASS",
+      "固件适配性": "FAIL",
+      "时钟与 CAN 位时序": "PASS",
+      "固件体积": "PASS"
+    }
+  }
+}

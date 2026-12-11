@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "case_id": "G",
+  "case_id": "case_g_real_hold",
   "generated_at": null,
   "generated_by": "tools/build_constraints.py",
   "note": "真实工程 + 真实固件：CAN1 保持 PD0/PD1。引脚占用、固件适配、时钟都应 PASS；型号未核实、无 ELF，所以总判决仍是 PENDING。",
@@ -90,13 +90,14 @@
     "apb1_prescaler": 4,
     "apb2_prescaler": 2,
     "can_bit_timing": {
-      "baudrate_bps": 500000,
+      "baudrate_bps": 1000000,
       "prescaler": null,
       "bs1_tq": null,
       "bs2_tq": null,
       "sjw_tq": null,
       "sample_point_pct": null,
-      "computed_by": null
+      "computed_by": null,
+      "note": "与上游固件 1.ioc 的实际配置一致（1 Mbps）；此前的 500 kbps 是笔误"
     },
     "source": "HSE 来自 cases/case_e_real_project/old_device.json 的 X1=25MHz；PLL 与分频为本案例的目标设定",
     "verified": false,

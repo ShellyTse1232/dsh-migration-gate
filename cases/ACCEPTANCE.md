@@ -11,3 +11,5 @@
 | 案例 E：真实工程作为旧硬件（立创 EDA 网表） | PENDING | PENDING | 型号一致性=PENDING；旧板事实来源=PASS；引脚占用与复用=PENDING；固件适配性=PENDING；时钟与 CAN 位时序=PASS；固件体积=PENDING | 一致 |
 | 案例 F：真实工程上的引脚占用冲突（PB8 已接 I2C1） | FAIL | FAIL | 型号一致性=PENDING；旧板事实来源=PASS；引脚占用与复用=FAIL；固件适配性=FAIL；时钟与 CAN 位时序=PASS；固件体积=PENDING | 一致 |
 | 案例 G：真实工程 + 真实固件的正确持平路径 | PASS | PASS | 型号一致性=PASS；旧板事实来源=PASS；引脚占用与复用=PASS；固件适配性=PASS；时钟与 CAN 位时序=PASS；固件体积=PASS | 一致 |
+| 案例 H：真实固件的 CAN 配置与约束不一致 | FAIL | FAIL | 型号一致性=PASS；旧板事实来源=PASS；引脚占用与复用=PASS；固件适配性=FAIL；时钟与 CAN 位时序=PASS；固件体积=PASS | 一致 |
+| 案例 I：板子改了，约束与固件都没跟上 | FAIL | FAIL | 型号一致性=PASS；旧板事实来源=PASS；旧板→新板变化=FAIL；引脚占用与复用=PASS；固件适配性=PASS；时钟与 CAN 位时序=PASS；固件体积=PASS | 一致 |
