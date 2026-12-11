@@ -21,13 +21,15 @@
 `PENDING` 与 `FAIL` 在放行上等价，区别只有归因：FAIL 是证伪，PENDING 是无知。
 **无知不能当作通过**——这是整个仓库的第一条纪律，也是所有设计取舍的来源。
 
-## 2. 四道判据
+## 2. 六道判据
 
 | 判据 | 工具 | 它到底在算什么 |
 | --- | --- | --- |
 | 型号一致性 | `tools/gate.py` | 目标主控与工程实际主控是否同一颗；不一致直接阻断，不再往下算 |
-| 时钟树 | `tools/clock_tree.py` | PLL 反算、总线分频、VCO/总线上下限、PLL48 精度 |
-| CAN 位时序 | `tools/clock_tree.py` | 在给定 PCLK1 上反算 prescaler/BS1/BS2/SJW，按 87.5% 采样点排序 |
+| 旧板事实来源 | `tools/gate.py` | 声明的工程快照（`enet_sha256`）与 `old_device` 里的是不是同一次；手写件必须显式声明 `synthetic` |
+| 引脚占用与复用 | `tools/gate.py` + `tools/pin_check.py` | 目标脚在旧板上是否已被别的网络占用；这颗片子能不能把它复用成该信号（ST 官方引脚数据） |
+| 固件适配性 | `tools/gate.py` + `tools/fw_pins.py` | 固件里真的把信号配到了约束声明的那颗脚上吗（CubeMX `.ioc` 或固件引脚表） |
+| 时钟树与 CAN 位时序 | `tools/clock_tree.py` | PLL 反算、总线分频、VCO/总线上下限、PLL48 精度；CAN prescaler/BS/SJW 与采样点 |
 | 固件体积 | `tools/fw_size.py` | 解析真实 ELF32，按"只读段+已加载可写段"口径算 Flash/RAM 占用 |
 
 模型不参与任何一条的计算——它们连算这些数的函数都调不到，只能读工具输出。
@@ -62,7 +64,9 @@ APB1/APB2 是 1/2/4/8/16（RM0090 p.229）。
 **没有来源的东西一律标出来。** `source.verified=false` 时，工具照常算出全部数值、照常列出
 越界项，但**不会签发 PASS**。
 
-## 4. 真实开源工程：Easyduino Blue Pill
+## 4. 历史样例：Easyduino Blue Pill（KiCad 导入，不是比赛底座）
+
+这一节保留的是上一版走错方向的样例：它证明导入器只会报告图里有的东西。比赛底座是 §3 的立创 EDA 工程链路，不是这里。
 
 `hardware/easyduino/` 下是导入的真实工程（不是本项目画的）：
 
@@ -80,7 +84,7 @@ APB1/APB2 是 1/2/4/8/16（RM0090 p.229）。
 数据手册 Table 9（`devices/evidence/STM32F407VGTx.af-map.json`），芯片上限来自手册页码核对。
 三方拼接时每一条都带来源；缺哪一条，对应判据就是 PENDING。
 
-## 5. 五个可运行案例
+## 5. 七个可运行案例
 
 一条命令跑完并核对预期：
 
@@ -88,15 +92,17 @@ APB1/APB2 是 1/2/4/8/16（RM0090 p.229）。
 python tools/run_cases.py
 ```
 
-结果写进 `cases/ACCEPTANCE.md`。当前五个案例：
+结果写进 `cases/ACCEPTANCE.md`。当前七个案例：
 
 | 案例 | 场景 | 预期 | 说明 |
 | --- | --- | --- | --- |
 | A 型号错配拦截 | 板子还停在 STM32F103C8T6，目标却声明为 STM32F407VGT6 | `FAIL` | 第一道判据直接阻断，时钟与体积两段标记「跳过」，不做无效计算 |
-| B 全链路通过 | 换成 STM32F407VGT6，HSE 8MHz（沿用原板晶振），USB 占 PA11/PA12，CAN 改走 PB8/PB9（AF9，Table 9）；固件是 `examples/f407_minimal` 编出的真实 F407 产物 | `PASS` | 168MHz 时钟树、500kbps 位时序（85.71%）、体积 352 B 全部通过；AF 编号与芯片上限都有页码来源 |
+| B 全链路通过 | 换成 STM32F407VGT6，HSE 8MHz（沿用原板晶振），USB 占 PA11/PA12，CAN 改走 PB8/PB9（AF9，Table 9）；固件是 `examples/f407_minimal` 编出的真实 F407 产物，引脚表与约束一致 | `PASS` | 六道判据全绿：引脚占用/复用、固件适配、168MHz 时钟、500kbps 位时序（85.71%）、体积 448 B；AF 编号与芯片上限都有页码来源 |
 | C 固件体积门禁 | Black Magic Probe 官方 native 固件（真实产品产物）放到 Blue Pill 的 64KB Flash 预算上 | `FAIL` | 实测 94,140 B，超出 28,604 B；体积门禁直接拦下，不允许进入烧录 |
 | D 固件放得下 | 同板同预算，换成 ST 官方 CubeF1 GPIO_IOToggle 的真实构建产物 | `PENDING`（体积判据 `PASS`） | 实测 3,216 B，余量 62,320 B——同一个门禁对另一份固件说行，它不能只会说不 |
 | E 真实工程作为旧硬件 | 旧硬件不是手写文件，而是从**真实立创 EDA 工程**导出的网表推导：主控 U5 = `STM32F407VET6TR`（100 脚）、X1 = 25MHz；目标声明同型号但未按手册核实 | `PENDING`（时钟 `PASS`） | 型号一致但无核实来源 → PENDING；时钟按 F407 族常数照算并通过；无 ELF，体积 PENDING |
+| F 真实工程上的引脚占用冲突 | 同一块真板（U5 = STM32F407VET6TR，**PB8 = I2C1_SCL**）+ 上游真实固件（`1.ioc` 里 CAN1_RX 在 PD0）；约束提议把 CAN1_RX 挪到 PB8 | `FAIL` | 引脚判据：PB8 已被 I2C1_SCL 占用；固件判据：固件里 CAN1_RX 在 PD0、PB8 是 I2C1_SCL。这是本仓库第一次在真实工程上抓住「脚被占了」 |
+| G 真实工程 + 真实固件的正确持平 | 同板同固件，CAN1 保持在 PD0/PD1 | `PENDING`（引脚、固件、时钟 `PASS`） | 三条判据都在真数据上通过；型号未按手册核实、无 ELF，所以总判决仍是 PENDING |
 
 案例 B 的时钟输出（真实运行结果）：
 
@@ -124,7 +130,7 @@ CAN 500000 bps @ 42.000MHz：prescaler=6 BS1=11 BS2=2 SJW=4 → 85.71% 采样点
 | 5 | 引脚复用能力有来源 | 逐条核对 ST 官方开放引脚数据；AF 编号取自数据手册 Table 9 并记录页码 | 部分达成：案例 B 用到的 4 个引脚（PA11/PA12/PB8/PB9）逐条有来源；其他引脚要按同样方式补 | `tools/pin_check.py`、`devices/evidence/` |
 | 6 | 固件体积门禁 | 解析真实 ELF，按"只读段 + 已加载可写段"算 Flash/RAM 占用与余量，超预算判 FAIL | 达成：案例 C 实测 94,140 B，超预算 28,604 B 判 FAIL；案例 D 实测 3,216 B，余量 62,320 B 判 PASS | `tools/fw_size.py`、`cases/case_c_size/`、`cases/case_d_fit/` |
 | 7 | 缺证据不得放行 | 缺输入或常数未核实时判 PENDING，且不得降级为 PASS | 达成：案例 E 型号一致但未核实 → PENDING，没有 ELF，体积段 → PENDING | `tools/gate.py`、`cases/case_e_real_project/` |
-| 8 | 结论可复现 | 一条命令跑完单元测试与全部案例，逐案比对预期判决 | 达成：77 项测试通过，5/5 案例的实际判决与预期一致 | `tools/verify.py`、`cases/ACCEPTANCE.md` |
+| 8 | 结论可复现 | 一条命令跑完单元测试与全部案例，逐案比对预期判决 | 达成：92 项测试通过，7/7 案例的实际判决与预期一致 | `tools/verify.py`、`cases/ACCEPTANCE.md` |
 | 9 | 模型不参与计算 | 判决字段与退出码只来自 `tools/gate.py`；模型只能读工具输出 | 达成：`tools/migrate.py` 的总判决取自门禁结果，模型输出不进 verdict | `tools/migrate.py`、`tools/model_router.py` |
 | 10 | 两家模型都真的被调用过 | 每次调用落盘：请求与响应全文、用量、耗时、prompt 的 SHA-256 | 达成：`runs/` 下有 DeepSeek 与 MiniMax 的逐次记录 | `runs/`、[docs/PARALLEL.md](docs/PARALLEL.md) |
 
@@ -175,7 +181,7 @@ DSH 侧的模型授权细节（为什么"已经在跑的会话"加不进 MiniMax
 | Python | 必需 | 本仓库在 3.10.8 上实测，其他版本未验证 |
 | pytest | 跑测试时必需 | `python -m pip install pytest`；`tools/` 下的工具只用标准库 |
 | `DEEPSEEK_API_KEY`、`MINIMAX_CN_API_KEY` | 否 | 只有带模型的流程需要（`tools/migrate.py`、`tools/agent_fanout.py`、`verify.py` 的第三段）；不设也能跑完全部确定性判据 |
-| 嘉立创 EDA 专业版客户端 | 否 | 只有读取 `.eprj3`、导出网表那条链路需要（实测 v4.1.126）；五个案例不需要 |
+| 嘉立创 EDA 专业版客户端 | 否 | 只有读取 `.eprj3`、导出网表那条链路需要（实测 v4.1.126）；七个案例不需要 |
 | ARM 交叉工具链 | 否 | 只有重新构建案例固件时需要，见 [docs/BUILD.md](docs/BUILD.md) |
 
 ```powershell
@@ -185,7 +191,7 @@ python -m pip install pytest
 python tools/verify.py --skip-models
 ```
 
-最后一条命令依次跑单元测试与五个案例，把结果写进 `cases/ACCEPTANCE.md`，并逐案核对实际判决与
+最后一条命令依次跑单元测试与七个案例，把结果写进 `cases/ACCEPTANCE.md`，并逐案核对实际判决与
 预期是否一致；全部一致时退出码为 0。
 
 ### 9.2 验证整个仓库
@@ -237,6 +243,10 @@ python tools/eda_import.py --sch hardware/easyduino/STM32F103_Bluepill.kicad_sch
 9. **器件容量有两条来源，级别不同。** F407 的容量取自 DS8626 原文（订货码 `E = 512 Kbytes`，
    p.185；SRAM 192 Kbytes，p.21，引文与页码写进 `devices/stm32f407vet6.json`）；
    立创器件库对 `C5269943` 未返回 description，因此没有采用库数据。
+10. **引脚判据的边界。** 复用能力只对 F407 有 ST 官方引脚数据；目标是 F103 时这一步 PENDING。`board_pins` 只收录判定用到的目标脚，不是整板引脚表；旧板上未连线的脚会判 PENDING（新板补不补线不在旧板事实里）。
+11. **固件适配性只认已支持的声明形态。** 目前支持 CubeMX `.ioc` 和示例固件的 C 引脚表；从其它固件里自动抽引脚不在范围内，抽不到就是 PENDING。
+12. **旧板新鲜度靠 `enet_sha256`。** 手写的旧硬件描述必须显式声明 `old_device._provenance.kind = synthetic`；真实工程必须与 `constraints.old_source.enet_sha256` 对齐，对不上判 FAIL。
+13. **触发器是可选的。** `.githooks/pre-commit` 与 `run.ps1` 已提供；`core.hooksPath` 需要执行一次 `tools/install_hooks.ps1`（本机已设置）。
 
 ## 11. 依赖核查结论（实测，不是推断）
 
@@ -253,7 +263,7 @@ python tools/eda_import.py --sch hardware/easyduino/STM32F103_Bluepill.kicad_sch
 tools/            确定性工具 + 路由 + 编排 + 并行执行 + 验收 + 立创工程链路
 devices/          器件常数（带来源与 verified 开关）+ ST 官方引脚数据
 hardware/         导入的真实开源硬件工程（含许可证与出处）
-cases/            五个案例 + 自动生成的验收表
+cases/            七个案例 + 自动生成的验收表
 plans/            双模型并行任务计划
 runs/             带模型运行的可复现记录
 examples/         最小 F407 固件源码（案例 B 的产物由它编出）

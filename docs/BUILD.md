@@ -82,12 +82,12 @@ python examples/f407_minimal/build.py --out cases/case_b_clock/fw.elf
 
 ```
 Memory region         Used Size  Region Size  %age Used
-           FLASH:         352 B         1 MB      0.03%
+           FLASH:         448 B         1 MB      0.04%
              RAM:          3 KB       128 KB      2.34%
 ```
 
 它不是空壳：向量表、`.data` 拷贝、`.bss` 清零、HSE 起振等待、PLL(M=8/N=336/P=2/Q=7)
-配置、总线分频(AHB /1、APB1 /4、APB2 /2)、Flash 等待周期 5 WS，全是真的。
+配置、总线分频(AHB /1、APB1 /4、APB2 /2)、Flash 等待周期 5 WS、CAN1(PB8/PB9) 与 USB(PA11/PA12) 的复用配置，全是真的。
 **这些参数与 `cases/case_b_clock/constraints.json` 里声明的一致**——否则体积门禁测的
 就是一份和案例无关的固件。
 
