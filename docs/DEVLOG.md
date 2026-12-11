@@ -4,6 +4,41 @@
 
 ---
 
+## 2026-12-11 · 改名：`dsh-migration-gate` → `lceda-migration-gate`
+
+### 为什么改（含两次自我更正）
+
+- **只动两个词：`dsh` → `lceda`，其余保持原意。** `dsh-` 把确定性内核说成某个 harness 的附庸
+  （`gate.py` 纯标准库，DSH / Codex / CI 都能驱动）；补上「立创」是因为输入就是立创 EDA 工程，
+  顺手消掉「这是 KiCad 项目」的误读——README §4 的历史样例已经让读者误读过一次。
+- 中文全名保持原意：「软硬件约束迁移门禁」。六道判据的共性就是「约束在软硬件两侧是否一致」：
+  型号与旧板快照是迁移的**输入校验**，引脚/固件/时钟/体积是迁移的**结果校验**。
+- 更正 1（当次）：初稿写过「型号、来源两道跟迁移无关」→ 说过头，它们是迁移的输入校验。
+- 更正 2（当次）：中途把 slug 取成 `lceda-revision-gate`（改版）→ 不贴切。中文名说「迁移」、
+  slug 说「改版」，两层各说一件事；项目也没有因此多出「改版」能力。slug 与中文名必须是同一个词：
+  `lceda-migration-gate`。
+
+### 改了什么
+
+- 仓库名 / skill 名：`migration-gate` → `lceda-migration-gate`（目录 `.dsh/skills/lceda-migration-gate/`）。
+- README 标题下并列中文全名「立创 EDA 软硬件约束迁移门禁」，SKILL 标题用同名；§8 补一句内核不绑
+  harness、§9 的 clone 命令；`docs/DSH-INTEGRATION.md` §1；`tools/gate.py` 与 `tools/agent_fanout.py`
+  的 description；`tools/netlist_check.py` 与 `docs/FORMAT-NOTES.md` 的注释。
+- 硬编码绝对路径改成从 `__file__` 推导：`hardware/epoch20/firmware/build-src/build_epoch.py`
+  （`REPO = HERE.parents[3]`）、`research/eda/parse_pins.py`（`os.path.dirname(__file__)`）；
+  `research/toolchain/build.py` 只是注释。目录以后再改不会断。
+
+### 没改什么（也不能改）
+
+- `runs/**`：双厂商请求响应、用量、prompt SHA-256、时间戳，是证据，不是文案。
+- 本文件旧条目与 git 历史：改名不追改过去，只追加这一条。
+
+### 验证
+
+- `python tools/verify.py --skip-models`：92 项测试 + 7 案例，逐案判决与改名前一致，exit 0。
+
+---
+
 ## 2026-12-11 · 真实工程第一次完整 PASS：案例 G
 
 ### 做了什么

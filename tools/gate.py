@@ -372,7 +372,7 @@ def render(report: dict) -> str:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="迁移门禁总控：六道判据 → 一个总判决")
+    ap = argparse.ArgumentParser(description="软硬件约束迁移门禁总控：六道判据 → 一个总判决")
     ap.add_argument("--constraints", default=str(REPO / "constraints.json"))
     ap.add_argument("--old", default=None, help="改版前的硬件描述 JSON")
     ap.add_argument("--elf", default=None, help="编译产物 ELF")

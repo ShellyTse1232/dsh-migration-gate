@@ -144,7 +144,7 @@ TOOLS: dict[str, dict[str, Any]] = {
         "handler": _tool_list_files,
     },
     "run_gate": {
-        "description": "运行迁移门禁：型号一致性 → 时钟/CAN 位时序 → 固件体积，返回总判决与逐环节结果。",
+        "description": "运行约束迁移门禁：型号、来源新鲜度、引脚占用与复用、固件适配、时钟与 CAN 位时序、固件体积六道判据，返回总判决与逐环节结果。",
         "schema": {"type": "object", "properties": {
             "constraints": {"type": "string"}, "old": {"type": "string"},
             "elf": {"type": "string"}, "device": {"type": "string"}}, "required": ["constraints"]},

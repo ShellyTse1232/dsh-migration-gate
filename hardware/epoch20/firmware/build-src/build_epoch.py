@@ -23,7 +23,7 @@ import xml.etree.ElementTree as ET
 
 HERE = pathlib.Path(__file__).resolve().parent
 SRC = pathlib.Path(r"D:\EDA\research\candidates\epoch20\fw\EPOCH-MAIN\1")
-REPO = pathlib.Path(r"D:\EDA\dsh-migration-gate")
+REPO = HERE.parents[3]  # build-src → firmware → epoch20 → hardware → 仓库根
 BUILD = HERE / "build"
 UVPROJX = SRC / "MDK-ARM" / "1.uvprojx"
 LINKER = HERE / "link_f407ve.ld"

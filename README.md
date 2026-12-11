@@ -1,10 +1,10 @@
-# dsh-migration-gate
+# lceda-migration-gate
 
-#嘉立创EDA AI生态热身赛
+**立创 EDA 软硬件约束迁移门禁** · #嘉立创EDA AI生态热身赛
 
 **硬件改版之后，固件还成立吗？** 这个仓库把这个问题变成可以被机器判定的东西：
-读真实 EDA 工程里的板级事实，用确定性工具核对型号、时钟、CAN 位时序和固件体积，
-输出 PASS / FAIL / PENDING，并且**在没有证据时拒绝放行**。
+读真实立创 EDA 工程里的板级事实，用确定性工具核对型号、来源新鲜度、引脚占用与复用、
+固件适配、时钟与 CAN 位时序、固件体积，输出 PASS / FAIL / PENDING，并且**在没有证据时拒绝放行**。
 
 它不是"AI 帮你估一下"。恰恰相反——它存在的意义是拦住那些"算得出但没人担保"的结论。
 
@@ -165,10 +165,13 @@ runs/<时间戳>-<标签>/
 **为什么不用 `dsh-model-router`**：0.1.1 在本机 DSH 上会打断子代理委派，且不提供 MiniMax 路由
 （见第 11 节）。与其等插件修好，不如把路由做进流程——顺便让"哪一步用哪家模型"变成可 diff 的代码。
 
-## 8. 它还是一个 DSH Agent
+## 8. 它还是一个 DSH Agent（内核不绑 harness）
 
-仓库自带 skill：`.dsh/skills/migration-gate/SKILL.md`。任何在这个目录启动的 DSH 会话都能直接调用它，
+仓库自带 skill：`.dsh/skills/lceda-migration-gate/SKILL.md`。任何在这个目录启动的 DSH 会话都能直接调用它，
 里面写了什么时候该跑、什么时候该拒绝、以及三条不许破的规矩。
+
+门禁本体是 `python tools/gate.py`（只用标准库），不依赖任何 harness：CI、Codex 或别的 agent
+调同一条命令，判决与退出码不变。DSH 只是其中一种驱动方式。
 
 DSH 侧的模型授权细节（为什么"已经在跑的会话"加不进 MiniMax、新会话怎么授权）写在这里：
 [docs/DSH-INTEGRATION.md](docs/DSH-INTEGRATION.md)。
@@ -186,8 +189,8 @@ DSH 侧的模型授权细节（为什么"已经在跑的会话"加不进 MiniMax
 | ARM 交叉工具链 | 否 | 只有重新构建案例固件时需要，见 [docs/BUILD.md](docs/BUILD.md) |
 
 ```powershell
-git clone https://github.com/ShellyTse1232/dsh-migration-gate.git
-cd dsh-migration-gate
+git clone https://github.com/ShellyTse1232/lceda-migration-gate.git
+cd lceda-migration-gate
 python -m pip install pytest
 python tools/verify.py --skip-models
 ```

@@ -1,14 +1,15 @@
 ---
-name: migration-gate
-description: 本项目的入口说明。想知道项目现在能做什么、怎么跑、边界在哪时使用。基于立创 EDA 专业版 CLI + .eprj3 的软硬件约束迁移门禁；确定性链路已实现，有 5 个可复现案例。
+name: lceda-migration-gate
+description: 立创 EDA 软硬件约束迁移门禁的入口说明。硬件改版（换主控、挪引脚、换晶振）之后，想知道固件还成不成立、怎么跑、边界在哪时使用。读立创 EDA 专业版工程（.eprj3）的板级事实，用确定性工具出 PASS / FAIL / PENDING；七个案例可复现。
 ---
 
-# 迁移门禁
+# 立创 EDA 软硬件约束迁移门禁
 
 ## 这一段在做什么
 
-读真实 EDA 工程里的板级事实（引脚↔网络、主控型号、晶振），用确定性工具核对
-型号一致性、时钟树、CAN 位时序、固件体积，输出 PASS / FAIL / PENDING。
+读真实立创 EDA 工程里的板级事实（引脚↔网络、主控型号、晶振），用确定性工具核对
+型号、来源新鲜度、引脚占用与复用、固件适配、时钟树与 CAN 位时序、固件体积，
+输出 PASS / FAIL / PENDING。
 
 三态语义是本项目的纪律：`PENDING` 与 `FAIL` 在放行上等价，**缺证据不得降级为 PASS**。
 模型不参与任何一条计算，只能读工具输出。
@@ -34,7 +35,7 @@ tools/epru2eprj3.py  →  客户端 open  →  tools/netlist_check.py export
 
 ## 现在的边界（别当成已完成）
 
-- F407 的芯片常数已按 DS8626 / RM0090 逐条核对；**F103 的 clock 段仍缺**，相关判据是 PENDING。
+- 两个器件的芯片常数都已按手册逐条核对（F407 16 条、F103 26 条，每条带文档名、表号、页码与原文引文）；但 **F103 的 PLL 结构靠约定映射**（PLLXTPRE/PLLMUL），边界见 README §10 第 2 条。
 - 立创 EDA 读取端**不识别 `up`**（online 模式实测），重建 `.eprj3` 必须用 `--flip-mode off`；
   offline / half-offline 未验证，换模式前要重跑实验。
 - KiCad 导入链路保留作样例，不是主路径。

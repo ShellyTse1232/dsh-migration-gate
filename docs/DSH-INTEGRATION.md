@@ -4,9 +4,9 @@
 
 ## 1. Agent 形态：项目自带 skill
 
-仓库根目录下有 `.dsh/skills/migration-gate/SKILL.md`。DSH 的 skill 发现机制会扫描
+仓库根目录下有 `.dsh/skills/lceda-migration-gate/SKILL.md`。DSH 的 skill 发现机制会扫描
 `<项目根>/.dsh/skills`（优先级 100）和 `<项目根>/.agents/skills`（200），所以任何在这个
-工作目录里启动的 DSH 会话，都能直接调用 `migration-gate` 这个 skill，不需要额外安装。
+工作目录里启动的 DSH 会话，都能直接调用 `lceda-migration-gate` 这个 skill，不需要额外安装。
 
 skill 里写清了三件 harness 层面必须知道的事：
 
