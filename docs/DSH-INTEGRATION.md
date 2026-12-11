@@ -26,8 +26,8 @@ README 第 7 节记录过实测结论：`dsh-model-router` 0.1.1 装得上但一
 
 | 角色 | 厂商 | 模型 | 职责 |
 | --- | --- | --- | --- |
-| `architect` | DeepSeek | deepseek-chat | 读约束与判定，产出迁移方案（JSON） |
-| `runner` | MiniMax | MiniMax-M2.7 | 走工具调用循环，逐项核实并汇总 |
+| `architect` | DeepSeek | deepseek-flash | 读约束与判定，产出迁移方案（JSON） |
+| `runner` | MiniMax | MiniMax-M4 | 走工具调用循环，逐项核实并汇总 |
 
 两家都能用同一个入口验证：
 

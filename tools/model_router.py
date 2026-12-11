@@ -43,10 +43,10 @@ REPO = Path(__file__).resolve().parent.parent
 
 #: 角色表是唯一的路由真相。加角色就加在这里，别在调用点写 provider 名字。
 ROLES: dict[str, dict[str, str]] = {
-    # 代码与结构：DeepSeek 强在代码逻辑，负责生成/修改 BSP 与迁移补丁。
-    "architect": {"provider": "deepseek", "model": "deepseek-chat"},
+    # 结构化判断与方案：DeepSeek 负责读约束与判定，产出迁移方案（严格 JSON）。
+    "architect": {"provider": "deepseek", "model": "deepseek-flash"},
     # 长链路：MiniMax 强在长程工具调用，负责按步骤执行核算并把结果组织成报告。
-    "runner": {"provider": "minimax", "model": "MiniMax-M2.7"},
+    "runner": {"provider": "minimax", "model": "MiniMax-M4"},
 }
 
 ENDPOINTS = {

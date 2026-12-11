@@ -22,7 +22,7 @@ DEEPSEEK_OK = {
 
 MINIMAX_OK = {
     "id": "msg-test",
-    "model": "MiniMax-M2.7",
+    "model": "MiniMax-M4",
     "content": [
         {"type": "thinking", "thinking": "thinking...", "signature": "sig"},
         {"type": "text", "text": "PONG"},
@@ -83,7 +83,7 @@ def test_minimax_parse_skips_thinking_blocks(api_key):
     router = ModelRouter(transport=fake_transport([]))
     result = router.ask("runner", "hello", max_tokens=16)
     assert result.text == "PONG"
-    assert result.model == "MiniMax-M2.7"
+    assert result.model == "MiniMax-M4"
     assert result.usage["input_tokens"] == 80
 
 

@@ -40,7 +40,7 @@
 | 器件身份与容量 | 立创 / EasyEDA 器件库 API，`tools/fetch_device.py` 现拉，带 `source` 与 `fetched_at` | 有 URL 与时间戳 |
 | 容量（Flash/RAM 大小） | 公开器件库记录，带 URL、字段名、拉取时间 | `memory.capacity_verified`，够判体积 |
 | 引脚复用能力（这个脚能不能当 CAN1_TX） | ST 官方开放引脚数据（BSD-3-Clause），固定在 `devices/evidence/` | `tools/pin_check.py` 逐条核对，结论写进 constraints |
-| 芯片上限（总线频率、PLL 范围） | ST 数据手册 DS8626 Rev 8 与参考手册 RM0090 Rev 15，逐条摘录并记录页码 | `source.verification` 里 16 条证据，可核对 |
+| 芯片上限（总线频率、PLL 范围） | ST 手册原文逐条摘录并记录页码：F407 用 DS8626 Rev 8 + RM0090 Rev 15，F103 用 DS5319 Rev 20 + RM0008 Rev 21 | `source.verification`：F407 16 条、F103 26 条，可核对 |
 | 固件体积 | 真实构建产物 ELF | 可重放（命令写在案例里） |
 
 **证据是分级的，不是一刀切。** 容量来自公开器件库（有 URL、有字段、有拉取时间）；芯片上限来自
@@ -119,8 +119,8 @@ CAN 500000 bps @ 42.000MHz：prescaler=6 BS1=11 BS2=2 SJW=4 → 85.71% 采样点
 | --- | --- | --- | --- | --- |
 | 1 | 从真实 EDA 工程读出板级事实 | 把云端记录流还原成 `.eprj3`，由客户端导出网表，与云端原件逐字段对账（`--strict`） | 达成：177 元件 / 713 引脚 / 168 网络，结构差异 0、文本差异 0；5 页导出图逐像素一致 | `tools/epru2eprj3.py`、`tools/netlist_check.py`、[docs/FORMAT-NOTES.md](docs/FORMAT-NOTES.md) |
 | 2 | 型号错配必须被拦住 | 目标型号与工程实际型号不一致即判 FAIL，并跳过后续计算 | 达成：案例 A 判 FAIL，时钟与体积两段标记跳过；真实工程上 `STM32F407VET6TR ≠ STM32F407VGT6` 由门禁自己抓出（记录见 [docs/DEVLOG.md](docs/DEVLOG.md)） | `tools/gate.py`、`cases/case_a/` |
-| 3 | 时钟树重算 | PLL 反算 + 总线分频 + 上下限逐项核对；器件常数未核实时只出 PENDING | 部分达成：F407 已核实（16 条手册核对记录），案例 B 与 E 的时钟段 PASS；F103 的器件文件没有 clock 段，案例 C 与 D 的时钟段是 PENDING | `tools/clock_tree.py`、`devices/stm32f407vgt6.json`、`devices/stm32f103c8t6.json` |
-| 4 | CAN 位时序重算 | 在给定 PCLK1 上反算 prescaler/BS1/BS2/SJW，按 87.5% 采样点排序 | 部分达成：F407 达成（案例 B：500 kbps，采样点 85.71%，偏差 1.79%）；F103 同第 3 条 | `tools/clock_tree.py`、`cases/case_b_clock/` |
+| 3 | 时钟树重算 | PLL 反算 + 总线分频 + 上下限逐项核对；器件常数未核实时只出 PENDING | 达成：F407（16 条手册核对记录）与 F103（26 条）都已核实；案例 B 与 E 的时钟段 PASS。案例 C 与 D 的时钟段仍是 PENDING，因为这两个案例只验体积、约束里没填时钟 | `tools/clock_tree.py`、`devices/stm32f407vgt6.json`、`devices/stm32f103c8t6.json` |
+| 4 | CAN 位时序重算 | 在给定 PCLK1 上反算 prescaler/BS1/BS2/SJW，按 87.5% 采样点排序 | 达成：F407 与 F103 的 CAN 常数都已核实；案例 B 为 500 kbps、采样点 85.71%（偏差 1.79%）。案例 C 与 D 同第 3 条 | `tools/clock_tree.py`、`cases/case_b_clock/` |
 | 5 | 引脚复用能力有来源 | 逐条核对 ST 官方开放引脚数据；AF 编号取自数据手册 Table 9 并记录页码 | 部分达成：案例 B 用到的 4 个引脚（PA11/PA12/PB8/PB9）逐条有来源；其他引脚要按同样方式补 | `tools/pin_check.py`、`devices/evidence/` |
 | 6 | 固件体积门禁 | 解析真实 ELF，按"只读段 + 已加载可写段"算 Flash/RAM 占用与余量，超预算判 FAIL | 达成：案例 C 实测 94,140 B，超预算 28,604 B 判 FAIL；案例 D 实测 3,216 B，余量 62,320 B 判 PASS | `tools/fw_size.py`、`cases/case_c_size/`、`cases/case_d_fit/` |
 | 7 | 缺证据不得放行 | 缺输入或常数未核实时判 PENDING，且不得降级为 PASS | 达成：案例 E 型号一致但未核实 → PENDING，没有 ELF，体积段 → PENDING | `tools/gate.py`、`cases/case_e_real_project/` |
@@ -134,8 +134,8 @@ CAN 500000 bps @ 42.000MHz：prescaler=6 BS1=11 BS2=2 SJW=4 → 85.71% 采样点
 
 | 角色 | 厂商 | 模型 | 职责 |
 | --- | --- | --- | --- |
-| `architect` | DeepSeek | deepseek-chat | 读约束与判定，产出迁移方案（严格 JSON） |
-| `runner` | MiniMax | MiniMax-M2.7 | 走工具调用循环，逐项核实，再写结论 |
+| `architect` | DeepSeek | deepseek-flash | 读约束与判定，产出迁移方案（严格 JSON） |
+| `runner` | MiniMax | MiniMax-M4 | 走工具调用循环，逐项核实，再写结论 |
 
 `tools/migrate.py` 把它们串起来：确定性判定 → architect 出方案 → runner 调工具核实并汇总 → 四段式报告。
 判决字段永远来自 `gate.py`，模型输出进不了 verdict。
@@ -213,23 +213,28 @@ python tools/eda_import.py --sch hardware/easyduino/STM32F103_Bluepill.kicad_sch
 
 ## 10. 已知限制（不藏着）
 
-1. **F407 的芯片上限已核实，F103 还没有。** F407 有 16 条带页码的核对记录；F103 器件文件没有
-   clock 段，所以案例 C/D 的时钟判据仍是 PENDING（不影响体积判据）。要补 F103，需要 RM0008。
-2. **栈与堆**：链接脚本若把它们预留成段（`.stack`、`._user_heap_stack` 等），`fw_size` 会测出来并单独报告；
+1. **两个器件的芯片上限都已核实，但案例 C/D 的时钟判据仍是 PENDING。** F407 有 16 条、F103 有 26 条
+   带页码的核对记录；案例 C/D 的时钟段为 PENDING 不是因为缺器件常数，而是这两个案例只验体积，
+   约束文件里把时钟段留空了（不影响体积判据）。要给它们出时钟判决，需要补一份 F103 的时钟约束。
+2. **F103 与 F407 的 PLL 结构不同，映射靠约定。** `clock_tree` 用的是「输入分频 × 倍频 ÷ 输出分频」
+   通用模型；F103 上 m = PLLXTPRE、n = PLLMUL、p = 1、q 不适用。两条边界写在
+   `devices/stm32f103c8t6.json` 的 `source.design_notes.model_fit`：HSI 作 PLL 源时必须配 m=2（硬件固定先除 2），
+   以及不要填 q（F103 的 USB 时钟走 USBPRE 的 /1 或 /1.5，工具只支持整数分频）。
+3. **栈与堆**：链接脚本若把它们预留成段（`.stack`、`._user_heap_stack` 等），`fw_size` 会测出来并单独报告；
    没有预留段时才算测不到，需要在 `memory_budget` 里单独给预算。
-3. **KiCad 解析只处理单张图内的连接**。层次化设计的跨 sheet 网络（通过 sheet pin）尚未解析；
+4. **KiCad 解析只处理单张图内的连接**。层次化设计的跨 sheet 网络（通过 sheet pin）尚未解析；
    本仓库导入的 Blue Pill 是单图，128 条导线 + 89 个标签全部解析成功。
-4. **AF 映射只覆盖用到的引脚。** `devices/evidence/STM32F407VGTx.af-map.json` 只收录
+5. **AF 映射只覆盖用到的引脚。** `devices/evidence/STM32F407VGTx.af-map.json` 只收录
    PA11/PA12/PB8/PB9 四行的 Table 9 原文；要别的脚，得按同样方式抽取并记录页码。
-5. **器件证据清单见 [docs/DEVICE-VERIFICATION.md](docs/DEVICE-VERIFICATION.md)**：哪些常数已有官方数据、哪些还缺、怎么补。
-6. **工具链不进仓库。** 本地构建链路（xPack GCC 15.2.1 + ST 官方示例）已实测跑通，
+6. **器件证据清单见 [docs/DEVICE-VERIFICATION.md](docs/DEVICE-VERIFICATION.md)**：哪些常数已有官方数据、哪些还缺、怎么补。
+7. **工具链不进仓库。** 本地构建链路（xPack GCC 15.2.1 + ST 官方示例）已实测跑通，
    步骤与踩坑记录在 [docs/BUILD.md](docs/BUILD.md)；案例 D 就是这条链路编出来的 ELF。
-7. **立创 EDA 的 `up` 字段在本地工程里不生效。** 打开 `.eprj3` 会把客户端运行模式切到
+8. **立创 EDA 的 `up` 字段在本地工程里不生效。** 打开 `.eprj3` 会把客户端运行模式切到
    half-offline（`online` 不能作为 `mode switch` 的目标）。已登录窗口保留登录态，
    但该模式下**新建的会话是匿名占位身份**。实测该模式读取端不做翻转，重建件必须按云端
    Y 向下坐标写（`--flip-mode off`），5 页 PNG 逐像素一致。
    详见 [docs/FORMAT-NOTES.md](docs/FORMAT-NOTES.md) 第三节。
-8. **器件容量有两条来源，级别不同。** F407 的容量取自 DS8626 原文（订货码 `E = 512 Kbytes`，
+9. **器件容量有两条来源，级别不同。** F407 的容量取自 DS8626 原文（订货码 `E = 512 Kbytes`，
    p.185；SRAM 192 Kbytes，p.21，引文与页码写进 `devices/stm32f407vet6.json`）；
    立创器件库对 `C5269943` 未返回 description，因此没有采用库数据。
 

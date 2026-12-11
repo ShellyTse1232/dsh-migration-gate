@@ -4,6 +4,54 @@
 
 ---
 
+## 2026-12-11 · F103 的时钟与 CAN 常数补齐；两家模型换成指定版本
+
+### 做了什么
+
+**F103C8T6 的 clock / can 段已录入**（`devices/stm32f103c8t6.json`），26 条核对记录，每条带文档、页码与原文引文。
+两份手册这次直接从 ST 官网下载：DS5319 Rev 20（2025-07，114 页）与 RM0008 Rev 21（2021-02，1136 页）。
+页码一律取页眉的 `N/总页数`；核对方法与逐条出处见 [docs/DEVICE-VERIFICATION.md](docs/DEVICE-VERIFICATION.md)。
+
+顺带补了 SRAM 区域（20 KB @0x2000 0000，RM0008 p.53 + DS5319 p.1/p.34），
+所以案例 C 里「3 个段落无法归区」的告警消失了。
+
+**模型换成指定的两个版本**：`architect` → `deepseek-flash`，`runner` → `MiniMax-M4`。
+改之前 DeepSeek 侧请求的是 `deepseek-chat`、接口返回 `deepseek-flash`，请求名与返回名不一致；
+现在两边请求名与返回名一致。
+
+### 拿什么证明
+
+模型连通性（`python tools/model_router.py --check`，2026-12-11 实跑）：
+
+| 厂商 | 请求模型 | 返回模型 | 结果 | 耗时 |
+| --- | --- | --- | --- | --- |
+| DeepSeek | `deepseek-flash` | `deepseek-flash` | `PONG` | 409 ms |
+| MiniMax | `MiniMax-M4` | `MiniMax-M4` | `PONG` | 817 ms |
+
+F103 时钟门禁用三组临时约束实跑（约束文件在系统临时目录，没有入库）：
+
+| 输入 | 判决 | 关键读数 |
+| --- | --- | --- |
+| HSE 8 MHz，m=1、n=9、p=1，AHB /1、APB1 /2、APB2 /1 | **PASS** | SYSCLK 72 / PCLK1 36 / PCLK2 72 MHz，全部贴着上限；CAN 500 kbps 采样点 87.5% |
+| HSE 8 MHz，m=1、n=16、p=1 | **FAIL** | 128 MHz，6 项越界（PLL 输出、SYSCLK、HCLK、PCLK1、PCLK2、CAN 时钟） |
+| HSI 8 MHz，m=2、n=16、p=1 | **PASS** | 64 MHz，与 RM0008 p.93「HSI 作 PLL 输入时系统时钟最高 64 MHz」一致 |
+
+全量验证：77 项测试通过，5/5 案例与预期一致（`python tools/verify.py --skip-models`）。
+**案例判决没有变化**——案例 C/D 的时钟段仍是 PENDING，但原因从「器件文件没有 clock 段」
+变成了「约束里没填时钟」，后者才是真原因。
+
+### 还差什么
+
+- 案例 C/D 要出时钟判决，得补一份 F103 的时钟约束；这两个案例的设计意图是只验体积，所以没动。
+- F103 的引脚复用能力与 AF 编号仍未录入（现有案例不做引脚判定）。
+- **F103 与 F407 的 PLL 结构不同，映射靠约定**：`clock_tree` 用的是「输入分频 × 倍频 ÷ 输出分频」，
+  F103 上 m = PLLXTPRE、n = PLLMUL、p = 1、q 不适用。两条边界写在器件文件的
+  `source.design_notes.model_fit`：HSI 作 PLL 源时必须配 m=2（硬件固定先除 2，工具拦不住 m=1）；
+  不要填 q（F103 的 USB 时钟走 USBPRE 的 /1 或 /1.5，工具只支持整数分频，填了会误判）。
+- 工具输出里的「PLL VCO 输入 / 输出」是 F4 的叫法；在 F103 上对应数据手册的 fPLL_IN / fPLL_OUT，算术一致。
+
+---
+
 ## 2026-12-08 · 更正：打开本地工程会把整个客户端切到 half-offline
 
 文档里原先写着「本机是 online 模式」，**这句是错的**。实测：
