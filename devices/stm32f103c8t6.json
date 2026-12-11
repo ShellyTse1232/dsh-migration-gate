@@ -15,26 +15,321 @@
       "size_bytes": 65536,
       "source": "library.description"
     },
+    "regions": [
+      {
+        "name": "SRAM",
+        "start": "0x20000000",
+        "size_bytes": 20480
+      }
+    ],
     "ram_total": {
       "size_bytes": 20480,
       "source": "library.description"
     },
+    "regions_source": "RM0008 Rev 21 p.53（SRAM 起始地址 0x2000 0000）；DS5319 Rev 20 p.1（20 Kbytes of SRAM）、p.34 Figure 11（SRAM 0x2000 0000）",
     "capacity_source": {
       "kind": "public_library",
       "url": "https://easyeda.com/api/products/C8734/components",
       "field": "result.description",
       "fetched_at": "2026-12-06T00:09:50+08:00",
       "verified_by": "public_library_record",
-      "note": "容量取自立创/立创商城器件库的商品描述，可随时用 tools/fetch_device.py 重拉核对。"
+      "note": "容量取自立创/立创商城器件库的商品描述，可随时用 tools/fetch_device.py 重拉核对。数据手册的旁证见 source.verification 里 memory.flash / memory.ram_total 两条。"
     },
-    "capacity_verified": true
+    "capacity_verified": true,
+    "regions_verified": true
   },
+  "vendor": "STMicroelectronics",
   "source": {
-    "kind": "public_library",
-    "datasheet": null,
-    "reference_manual": null,
-    "revision": null,
-    "verified": false,
-    "note": "只有身份与容量来自公开库；时钟上限（PLL/总线）尚未录入，因此 clock 段缺失，clock_tree 会直接报 PENDING 而不是套用 F4 的参数。"
+    "kind": "manual",
+    "datasheet": "DS5319 Rev 20 (July 2025)",
+    "reference_manual": "RM0008 Rev 21 (February 2021)",
+    "verified": true,
+    "verified_at": "2026-12-11T10:40:00+08:00",
+    "verified_by": "dsh-agent（逐条摘录原文并记录页码）",
+    "note": "clock / can 段里被 clock_tree 与 fw_size 消费的常数都已对照手册原文核对，每条证据在 verification 里带页码与引文。容量仍以公开器件库为主来源（memory.capacity_source），数据手册只做旁证。",
+    "documents_local": [
+      "research/manuals/DS5319_STM32F103C8.pdf（不入库，见 docs/DEVICE-VERIFICATION.md 的获取方式）",
+      "research/manuals/RM0008.pdf（同上）"
+    ],
+    "verification": [
+      {
+        "field": "sysclk_max_hz",
+        "value": 72000000,
+        "doc": "DS5319 Rev 20",
+        "page": 1,
+        "quote": "72 MHz maximum frequency, 1.25 DMIPS/MHz (Dhrystone 2.1) performance at 0 wait state memory access"
+      },
+      {
+        "field": "sysclk_max_hz（旁证）",
+        "value": 72000000,
+        "doc": "RM0008 Rev 21",
+        "page": 102,
+        "quote": "Caution: The PLL output frequency must not exceed 72 MHz."
+      },
+      {
+        "field": "hclk_max_hz",
+        "value": 72000000,
+        "doc": "DS5319 Rev 20",
+        "table": "Table 9 General operating conditions",
+        "page": 38,
+        "quote": "fHCLK Internal AHB clock frequency - 0 72 MHz"
+      },
+      {
+        "field": "apb1_max_hz",
+        "value": 36000000,
+        "doc": "DS5319 Rev 20",
+        "table": "Table 9",
+        "page": 38,
+        "quote": "fPCLK1 Internal APB1 clock frequency - 0 36"
+      },
+      {
+        "field": "apb1_max_hz（旁证）",
+        "value": 36000000,
+        "doc": "RM0008 Rev 21",
+        "page": 103,
+        "quote": "Warning: the software has to set correctly these bits to not exceed 36 MHz on this domain."
+      },
+      {
+        "field": "apb2_max_hz",
+        "value": 72000000,
+        "doc": "DS5319 Rev 20",
+        "table": "Table 9",
+        "page": 38,
+        "quote": "fPCLK2 Internal APB2 clock frequency - 0 72"
+      },
+      {
+        "field": "hclk_max_hz / apb2_max_hz（旁证）",
+        "value": "72000000 / 72000000",
+        "doc": "RM0008 Rev 21",
+        "table": "Figure 8 Clock tree",
+        "page": 93,
+        "quote": "The maximum frequency of the AHB and the APB2 domains is 72 MHz. The maximum allowed frequency of the APB1 domain is 36 MHz."
+      },
+      {
+        "field": "pll_vco_in_min_hz / pll_vco_in_max_hz",
+        "value": "1000000 / 25000000",
+        "doc": "DS5319 Rev 20",
+        "table": "Table 27 PLL characteristics",
+        "page": 56,
+        "quote": "fPLL_IN PLL input clock 1 8.0 25 MHz"
+      },
+      {
+        "field": "pll_vco_out_min_hz / pll_vco_out_max_hz",
+        "value": "16000000 / 72000000",
+        "doc": "DS5319 Rev 20",
+        "table": "Table 27",
+        "page": 56,
+        "quote": "fPLL_OUT PLL multiplier output clock 16 - 72 MHz"
+      },
+      {
+        "field": "pll_m_min / pll_m_max",
+        "value": "1 / 2",
+        "doc": "RM0008 Rev 21",
+        "page": 102,
+        "quote": "Bit 17 PLLXTPRE: HSE divider for PLL entry 0: HSE clock not divided 1: HSE clock divided by 2"
+      },
+      {
+        "field": "pll_n_min / pll_n_max",
+        "value": "2 / 16",
+        "doc": "RM0008 Rev 21",
+        "page": 102,
+        "quote": "Bits 21:18 PLLMUL: PLL multiplication factor 0000: PLL input clock x 2 … 1110: PLL input clock x 16"
+      },
+      {
+        "field": "pll_p_allowed",
+        "value": [
+          1
+        ],
+        "doc": "RM0008 Rev 21",
+        "page": 103,
+        "quote": "Bits 1:0 SW: System clock switch 10: PLL selected as system clock",
+        "basis": "register_layout：RCC_CFGR 只定义输入侧分频（PLLXTPRE）与倍频（PLLMUL），没有 PLL 输出分频位，所以 SYSCLK = PLLCLK，即 p 只能取 1。这一条来自寄存器位定义，不是手册里的一句话。"
+      },
+      {
+        "field": "pll48_target_hz",
+        "value": 48000000,
+        "doc": "RM0008 Rev 21",
+        "page": 96,
+        "quote": "If the USB interface is used in the application, the PLL must be programmed to output 48 or 72 MHz. This is needed to provide a 48 MHz USBCLK."
+      },
+      {
+        "field": "hsi_hz",
+        "value": 8000000,
+        "doc": "DS5319 Rev 20",
+        "table": "Table 24 HSI oscillator characteristics",
+        "page": 54,
+        "quote": "fHSI Frequency - - 8 - MHz"
+      },
+      {
+        "field": "hse_min_hz / hse_max_hz",
+        "value": "4000000 / 16000000",
+        "doc": "DS5319 Rev 20",
+        "page": 52,
+        "quote": "The high-speed external (HSE) clock can be supplied with a 4 to 16 MHz crystal/ceramic resonator oscillator."
+      },
+      {
+        "field": "ahb_prescalers",
+        "value": [
+          1,
+          2,
+          4,
+          8,
+          16,
+          64,
+          128,
+          256,
+          512
+        ],
+        "doc": "RM0008 Rev 21",
+        "page": 103,
+        "quote": "Bits 7:4 HPRE: AHB prescaler 0xxx: SYSCLK not divided 1000: SYSCLK divided by 2 1001: SYSCLK divided by 4 1010: SYSCLK divided by 8 1011: SYSCLK divided by 16 1100: SYSCLK divided by 64 1101: SYSCLK divided by 128 1110: SYSCLK divided by 256 1111: SYSCLK divided by 512"
+      },
+      {
+        "field": "apb1_prescalers",
+        "value": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ],
+        "doc": "RM0008 Rev 21",
+        "page": 103,
+        "quote": "Bits 10:8 PPRE1: APB low-speed prescaler (APB1) 0xx: HCLK not divided 100: HCLK divided by 2 101: HCLK divided by 4 110: HCLK divided by 8 111: HCLK divided by 16"
+      },
+      {
+        "field": "apb2_prescalers",
+        "value": [
+          1,
+          2,
+          4,
+          8,
+          16
+        ],
+        "doc": "RM0008 Rev 21",
+        "page": 102,
+        "quote": "Bits 13:11 PPRE2: APB high-speed prescaler (APB2) 0xx: HCLK not divided 100: HCLK divided by 2 101: HCLK divided by 4 110: HCLK divided by 8 111: HCLK divided by 16"
+      },
+      {
+        "field": "can.bus / can.clock_max_hz",
+        "value": "APB1 / 36000000",
+        "doc": "RM0008 Rev 21",
+        "table": "Table 3 Register boundary addresses",
+        "page": 52,
+        "quote": "0x4000 6400 - 0x4000 67FF bxCAN1 APB1"
+      },
+      {
+        "field": "can.bs1_min_tq / can.bs1_max_tq",
+        "value": "1 / 16",
+        "doc": "RM0008 Rev 21",
+        "page": 670,
+        "quote": "Bit segment 1 (BS1): defines the location of the sample point … Its duration is programmable between 1 and 16 time quanta"
+      },
+      {
+        "field": "can.bs2_min_tq / can.bs2_max_tq",
+        "value": "1 / 8",
+        "doc": "RM0008 Rev 21",
+        "page": 670,
+        "quote": "Bit segment 2 (BS2): defines the location of the transmit point … Its duration is programmable between 1 and 8 time quanta"
+      },
+      {
+        "field": "can.sjw_max_tq",
+        "value": 4,
+        "doc": "RM0008 Rev 21",
+        "page": 670,
+        "quote": "The resynchronization Jump Width (SJW) … It is programmable between 1 and 4 time quanta."
+      },
+      {
+        "field": "can.prescaler_min / can.prescaler_max",
+        "value": "1 / 1024",
+        "doc": "RM0008 Rev 21",
+        "page": 671,
+        "quote": "tq = (BRP[9:0] + 1) x tPCLK"
+      },
+      {
+        "field": "memory.regions",
+        "value": "SRAM 20 KB @0x2000 0000",
+        "doc": "RM0008 Rev 21",
+        "page": 53,
+        "quote": "The SRAM start address is 0x2000 0000."
+      },
+      {
+        "field": "memory.ram_total（旁证）",
+        "value": 20480,
+        "doc": "DS5319 Rev 20",
+        "page": 1,
+        "quote": "20 Kbytes of SRAM"
+      },
+      {
+        "field": "memory.flash（旁证）",
+        "value": 65536,
+        "doc": "DS5319 Rev 20",
+        "page": 104,
+        "quote": "Flash memory size 8 = 64 Kbytes of Flash memory"
+      }
+    ],
+    "design_notes": {
+      "pll48_tolerance_hz": "4800 Hz（±100 ppm）是本项目的设计容差，不是芯片常数。F103 的 USB 时钟由 PLLCLK 经 USBPRE（/1 或 /1.5）得到，见 model_fit 第 2 条。",
+      "model_fit": "本文件的 clock 段沿用 clock_tree 的通用 PLL 模型（输入分频 × 倍频 ÷ 输出分频），与 F103 的寄存器对应关系是：m = PLL 输入分频（PLLXTPRE，HSE 时 /1 或 /2），n = PLLMUL（2..16），p = 1（无输出分频），q 不适用。两条必须知道的边界：(1) PLL 源选 HSI 时硬件固定先除 2，所以 hsi_hz=8 MHz 必须配 m=2，写 m=1 会得到硬件做不到的组合，工具拦不住；(2) F103 的 USB 时钟走 USBPRE（/1 或 /1.5），工具的 q 只能表达整数分频，填 q 会误判，不要填——此时 PLL48 检查会被跳过。另外 RM0008 p.93 注明 HSI 作 PLL 输入时系统时钟最高 64 MHz，这条也由 m=2 自动满足。",
+      "vco_label": "clock_tree 输出里的「PLL VCO 输入 / 输出」是 F4 的叫法；在 F103 上对应数据手册的 fPLL_IN（PLL input clock）与 fPLL_OUT（PLL multiplier output clock），算术一致。"
+    }
+  },
+  "clock": {
+    "hsi_hz": 8000000,
+    "hse_min_hz": 4000000,
+    "hse_max_hz": 16000000,
+    "sysclk_max_hz": 72000000,
+    "hclk_max_hz": 72000000,
+    "apb1_max_hz": 36000000,
+    "apb2_max_hz": 72000000,
+    "pll_vco_in_min_hz": 1000000,
+    "pll_vco_in_max_hz": 25000000,
+    "pll_vco_out_min_hz": 16000000,
+    "pll_vco_out_max_hz": 72000000,
+    "pll_m_min": 1,
+    "pll_m_max": 2,
+    "pll_n_min": 2,
+    "pll_n_max": 16,
+    "pll_p_allowed": [
+      1
+    ],
+    "pll48_target_hz": 48000000,
+    "pll48_tolerance_hz": 4800,
+    "ahb_prescalers": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      64,
+      128,
+      256,
+      512
+    ],
+    "apb1_prescalers": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "apb2_prescalers": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ]
+  },
+  "can": {
+    "bus": "APB1",
+    "clock_max_hz": 36000000,
+    "prescaler_min": 1,
+    "prescaler_max": 1024,
+    "bs1_min_tq": 1,
+    "bs1_max_tq": 16,
+    "bs2_min_tq": 1,
+    "bs2_max_tq": 8,
+    "sjw_max_tq": 4
   }
 }

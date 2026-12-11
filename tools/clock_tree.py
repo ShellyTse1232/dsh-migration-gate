@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""clock_tree —— STM32F4 时钟树与 CAN 位时序的确定性计算。
+"""clock_tree —— 时钟树与 CAN 位时序的确定性计算。
+
+PLL 模型是通用的「输入分频 × 倍频 ÷ 输出分频」，上限与分频集合全部来自 devices/*.json，
+所以换器件只是换一个器件文件：F407 上 m/n/p/q 对应 PLLM/PLLN/PLLP/PLLQ，
+F103 上 m = PLLXTPRE、n = PLLMUL、p = 1、q 不适用（映射与边界见该器件文件的
+source.design_notes.model_fit）。
 
 三条纪律（写进代码，不写进口号）：
   1. 只做算术。缺一个输入就 PENDING，绝不用"常见值"糊过去。
@@ -325,7 +330,7 @@ def render(report: dict) -> str:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="STM32F4 时钟树与 CAN 位时序确定性计算")
+    ap = argparse.ArgumentParser(description="时钟树与 CAN 位时序确定性计算（上限来自器件文件）")
     ap.add_argument("--device", default=str(REPO / "devices" / "stm32f407vgt6.json"))
     ap.add_argument("--constraints", default=str(REPO / "constraints.json"))
     ap.add_argument("--json", action="store_true", help="输出机器可读 JSON")
