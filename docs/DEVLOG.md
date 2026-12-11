@@ -61,6 +61,9 @@
 - 硬编码绝对路径改成从 `__file__` 推导：`hardware/epoch20/firmware/build-src/build_epoch.py`
   （`REPO = HERE.parents[3]`）、`research/eda/parse_pins.py`（`os.path.dirname(__file__)`）；
   `research/toolchain/build.py` 只是注释。目录以后再改不会断。
+- 本地目录同日改名：`D:\EDA\dsh-migration-gate` → `D:\EDA\lceda-migration-gate`。DSH 进程持有项目根目录
+  期间 `Rename-Item` 被拒（子目录可改、根目录 `access denied`）；DSH 重启后其工作目录不再是项目根，
+  改名一次成功。**应用自己占着的根目录，只能在应用之外/重启之间改**——这条对任何自举式工具都成立。
 
 ### 没改什么（也不能改）
 
