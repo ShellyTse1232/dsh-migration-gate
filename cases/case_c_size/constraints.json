@@ -75,5 +75,9 @@
     "blocking_reasons": [],
     "evaluated_by": null,
     "evaluated_at": null
+  },
+  "old_source": {
+    "kind": "synthetic",
+    "note": "旧硬件描述是手写夹具（Blue Pill 板级事实见 hardware/easyduino）。"
   }
 }

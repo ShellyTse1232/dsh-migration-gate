@@ -199,5 +199,36 @@
     "blocking_reasons": [],
     "evaluated_by": null,
     "evaluated_at": null
+  },
+  "board_pins": [
+    {
+      "name": "PA11",
+      "net": "USB_D-",
+      "source": "cases/case_b_clock/design.json"
+    },
+    {
+      "name": "PA12",
+      "net": "USB_D+",
+      "source": "cases/case_b_clock/design.json"
+    },
+    {
+      "name": "PB8",
+      "net": "PB8",
+      "source": "cases/case_b_clock/design.json"
+    },
+    {
+      "name": "PB9",
+      "net": "PB9",
+      "source": "cases/case_b_clock/design.json"
+    }
+  ],
+  "old_source": {
+    "kind": "synthetic",
+    "note": "本案例的旧硬件描述是手工声明的迁移意图（不是 EDA 导出），显式标注为合成件。"
+  },
+  "firmware": {
+    "pins": "../../examples/f407_minimal/main.c",
+    "mcu": "STM32F407VGT6",
+    "note": "示例固件的引脚表；由 tools/fw_pins.py 解析。"
   }
 }

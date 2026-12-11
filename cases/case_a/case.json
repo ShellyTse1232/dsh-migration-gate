@@ -1,7 +1,7 @@
 {
   "title": "案例 A：型号错配拦截",
   "description": "工程主控仍是 STM32F103C8T6，目标声明为 STM32F407VGT6。门禁应在第一道判据直接 FAIL，并跳过后续计算，避免在错误前提上做无效分析。",
-  "constraints": "../../constraints.json",
+  "constraints": "constraints.json",
   "old": "old_device.json",
   "device": "../../devices/stm32f407vgt6.json",
   "expect": {

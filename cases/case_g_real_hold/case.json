@@ -1,0 +1,19 @@
+{
+  "title": "案例 G：真实工程 + 真实固件的正确持平路径",
+  "description": "与 F 同一块真板、同一份上游固件，但 CAN1 保持在 PD0/PD1。引脚占用（PD0/PD1 就是旧板上的 CAN_1 网络）、固件适配（1.ioc 里 CAN1 就在 PD0/PD1）、时钟（25MHz HSE）都应 PASS；型号仍未按手册核实、没有 ELF，所以总判决是 PENDING，不是 PASS。",
+  "constraints": "constraints.json",
+  "old": "old_device.json",
+  "elf": null,
+  "device": "../../devices/stm32f407vet6.json",
+  "expect": {
+    "verdict": "PENDING",
+    "stages": {
+      "型号一致性": "PENDING",
+      "旧板事实来源": "PASS",
+      "引脚占用与复用": "PASS",
+      "固件适配性": "PASS",
+      "时钟与 CAN 位时序": "PASS",
+      "固件体积": "PENDING"
+    }
+  }
+}

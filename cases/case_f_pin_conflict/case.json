@@ -1,0 +1,19 @@
+{
+  "title": "案例 F：真实工程上的引脚占用冲突（PB8 已接 I2C1）",
+  "description": "真实立创工程（U5 = STM32F407VET6TR，PB8 = I2C1_SCL）+ 上游真实固件（1.ioc 里 CAN1_RX 在 PD0、PB8 是 I2C1_SCL）。约束提议把 CAN1_RX 挪到 PB8：引脚占用判据应 FAIL（PB8 已被 I2C1_SCL 占用），固件适配性判据应 FAIL（固件里 CAN1_RX 在 PD0）。这是本仓库第一次在真实工程上抓住「引脚被占用」。",
+  "constraints": "constraints.json",
+  "old": "old_device.json",
+  "elf": null,
+  "device": "../../devices/stm32f407vet6.json",
+  "expect": {
+    "verdict": "FAIL",
+    "stages": {
+      "型号一致性": "PENDING",
+      "旧板事实来源": "PASS",
+      "引脚占用与复用": "FAIL",
+      "固件适配性": "FAIL",
+      "时钟与 CAN 位时序": "PASS",
+      "固件体积": "PENDING"
+    }
+  }
+}

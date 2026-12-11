@@ -1,0 +1,160 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "G",
+  "generated_at": null,
+  "generated_by": "tools/build_constraints.py",
+  "note": "真实工程 + 真实固件：CAN1 保持 PD0/PD1。引脚占用、固件适配、时钟都应 PASS；型号未核实、无 ELF，所以总判决仍是 PENDING。",
+  "provenance": {
+    "design": {
+      "file": "hardware\\easyduino\\STM32F103_Bluepill.kicad_sch",
+      "format": "kicad_sch",
+      "sha256": "3a79648a8263cb2281be9e05e97d8ec4854de0473aafa39401070abbab7a613c"
+    },
+    "device": {
+      "lcsc": "C12345",
+      "title": "STM32F407VGT6",
+      "description": "ARM Cortex-M4 32-bit MCU+FPU, 210 DMIPS, 1024 kB Flash, 192 kB Internal RAM, 82 IOs, 100-pin LQFP, -40 to 85 degC, Tray",
+      "package": "100-pin LQFP",
+      "vendor": "STMicroelectronics",
+      "source": "https://easyeda.com/api/products/C12345/components",
+      "source_page": "https://www.lcsc.com/product-detail/C12345.html",
+      "fetched_at": "2026-12-06T00:09:59+08:00"
+    },
+    "board_mcu": {
+      "reference": "U2",
+      "value": "STM32F103C8Tx",
+      "footprint": "Package_QFP:LQFP-48_7x7mm_P0.5mm"
+    }
+  },
+  "target_mcu_model": {
+    "lcsc": "C5269943",
+    "package": "LQFP100",
+    "vendor": "STMicroelectronics",
+    "source": "cases/case_e_real_project/old_device.json（真实工程网表 U5）",
+    "family": "STM32F407",
+    "part_number": "STM32F407VET6TR",
+    "verified": false,
+    "value_status": "FROM_REAL_PROJECT",
+    "datasheet_rev": "DS8626 Rev 8",
+    "note": "型号来自真实工程网表；尚未按手册逐条核实，故 verified=false。"
+  },
+  "pins_mapping": [
+    {
+      "signal": "CAN1_TX",
+      "peripheral": "CAN1",
+      "target_pin": "PD1",
+      "board_net": "CAN_1_TX",
+      "change_kind": "keep",
+      "note": "真实工程里 CAN1_TX 已在 PD1。"
+    },
+    {
+      "signal": "CAN1_RX",
+      "peripheral": "CAN1",
+      "target_pin": "PD0",
+      "board_net": "CAN_1_RX",
+      "change_kind": "keep",
+      "note": "真实工程里 CAN1_RX 已在 PD0。"
+    }
+  ],
+  "clock_requirements": {
+    "sysclk_hz": null,
+    "hse_hz": 25000000,
+    "hsi_hz": null,
+    "pll": {
+      "source": "HSE",
+      "m": 25,
+      "n": 336,
+      "p": 2,
+      "q": 7,
+      "resulting_sysclk_hz": null
+    },
+    "ahb_prescaler": 1,
+    "apb1_prescaler": 4,
+    "apb2_prescaler": 2,
+    "can_bit_timing": {
+      "baudrate_bps": 500000,
+      "prescaler": null,
+      "bs1_tq": null,
+      "bs2_tq": null,
+      "sjw_tq": null,
+      "sample_point_pct": null,
+      "computed_by": null
+    },
+    "source": "HSE 来自 cases/case_e_real_project/old_device.json 的 X1=25MHz；PLL 与分频为本案例的目标设定",
+    "verified": false,
+    "note": "频率目标由 clock_tree 从器件常数计算得出，不等同于板载固件的实际 PLL 配置（后者未从工程记录流解析）。"
+  },
+  "memory_budget": {
+    "flash_bytes": {
+      "capacity": null,
+      "used": null,
+      "headroom": null
+    },
+    "ram_bytes": {
+      "capacity": null,
+      "used": null,
+      "headroom": null
+    },
+    "stack_bytes": {
+      "capacity": null,
+      "used": null
+    },
+    "heap_bytes": {
+      "capacity": null,
+      "used": null
+    },
+    "measured_from": null,
+    "measured_by": null,
+    "verified": false,
+    "note": "本案例不提供固件产物，体积判据应为 PENDING。"
+  },
+  "gate": {
+    "verdict": null,
+    "blocking_reasons": [],
+    "evaluated_by": null,
+    "evaluated_at": null
+  },
+  "old_source": {
+    "kind": "project",
+    "project": "EPOCH-20 主控板（STM32F407VET6，立创 EDA 专业版工程）",
+    "enet_sha256": "e37093a4e59d608d1d0708725d52050c8aa5a010457b022b61de14fa16a1eacc",
+    "note": "引用真实工程网表的 sha256；与 old_device._provenance 对齐。"
+  },
+  "board_pins": [
+    {
+      "name": "PB8",
+      "net": "I2C1_SCL",
+      "source": "tools/enet_facts.py 从真实工程网表导出"
+    },
+    {
+      "name": "PB9",
+      "net": "",
+      "source": "tools/enet_facts.py 从真实工程网表导出（未连线）"
+    },
+    {
+      "name": "PB12",
+      "net": "CAN_2_RX",
+      "source": "tools/enet_facts.py 从真实工程网表导出"
+    },
+    {
+      "name": "PB6",
+      "net": "CAN_2_TX",
+      "source": "tools/enet_facts.py 从真实工程网表导出"
+    },
+    {
+      "name": "PD0",
+      "net": "CAN_1_RX",
+      "source": "tools/enet_facts.py 从真实工程网表导出"
+    },
+    {
+      "name": "PD1",
+      "net": "CAN_1_TX",
+      "source": "tools/enet_facts.py 从真实工程网表导出"
+    }
+  ],
+  "firmware": {
+    "pins": "../../hardware/epoch20/firmware/1.ioc",
+    "mcu": "STM32F407VET6",
+    "note": "上游 EPOCH-20 固件的 CubeMX 配置；由 tools/fw_pins.py 解析。"
+  }
+}

@@ -8,7 +8,8 @@
 2. 配 PLL：M=8 → VCO 输入 1 MHz，N=336 → VCO 输出 336 MHz，P=2 → SYSCLK 168 MHz，Q=7 → 48 MHz；
 3. 配总线分频：AHB /1、APB1 /4（42 MHz）、APB2 /2（84 MHz）；
 4. 配 Flash 等待周期 5 WS；
-5. 翻转 PD12（F4Discovery 的绿灯）。
+5. 翻转 PD12（F4Discovery 的绿灯）；
+6. 把 CAN1（PB8/PB9，AF9）与 USB（PA11/PA12，AF10）配成复用——这张 `g_pin_cfg` 引脚表由 `tools/fw_pins.py` 解析，门禁用它核对「固件是否真的适配了约束」。
 
 第 2、3 步的参数和 `cases/case_b_clock/constraints.json` 里声明的一模一样——这不是巧合，
 是故意的：否则体积门禁测的就是一份和案例无关的固件，报告也就失去意义。

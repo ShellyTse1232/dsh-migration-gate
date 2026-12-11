@@ -27,6 +27,7 @@
     "project": "EPOCH-20 主控板（STM32F407VET6，立创 EDA 专业版工程）",
     "enet_sha256": "e37093a4e59d608d1d0708725d52050c8aa5a010457b022b61de14fa16a1eacc",
     "generated_by": "tools/enet_facts.py",
-    "note": "网表由客户端 sch_ManufactureData.getNetlistFile('JLCEDA') 导出；工程本体不在仓库内，此处只保留推导结果与摘要。"
+    "note": "网表由客户端 sch_ManufactureData.getNetlistFile('JLCEDA') 导出；工程本体不在仓库内，此处只保留推导结果与摘要。",
+    "kind": "project"
   }
 }

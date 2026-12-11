@@ -1,0 +1,152 @@
+{
+  "schema_version": "1.0.0",
+  "case_id": "A",
+  "generated_at": null,
+  "contract": {
+    "purpose": "软硬件改版迁移校验的唯一数据契约：上下游工具只读写本文件，不各自私存参数。",
+    "no_fabrication_rule": "本文件不产生任何数值。value 为 null 表示未知，绝不允许用推测值填充；未知即 PENDING 并阻断放行。",
+    "verdict_enum": [
+      "PASS",
+      "FAIL",
+      "PENDING"
+    ],
+    "verdict_semantics": {
+      "PASS": "所有判据均由确定性工具或已核实的手册数据支撑，且全部通过。",
+      "FAIL": "至少一条判据确定性不通过（错配、超预算、时序不可实现）。",
+      "PENDING": "缺少手册数据或缺少必需工具，无法判定。等价于阻断，且不得降级为 PASS。"
+    },
+    "evidence_required_for": [
+      "PASS"
+    ]
+  },
+  "required_tools": [
+    {
+      "tool": "clock_tree",
+      "provider": "local",
+      "path": "tools/clock_tree.py",
+      "computes": "时钟树频率、PLL 分频倍频、CAN 位时序与采样点",
+      "status": "LOCAL_IMPLEMENTATION",
+      "note": "本仓库自行实现，纯整数/分数算术，无第三方依赖。器件上限取自 devices/*.json；该文件 source.verified=false 时，只出 PENDING。"
+    },
+    {
+      "tool": "fw_size",
+      "provider": "local",
+      "path": "tools/fw_size.py",
+      "computes": "Flash / RAM 占用与余量（由真实 ELF 产物测量）",
+      "status": "LOCAL_IMPLEMENTATION",
+      "note": "纯手写 ELF32 解析。栈与堆不在 ELF 内，本工具测不到，需在 memory_budget 里单独给预算。"
+    }
+  ],
+  "target_mcu_model": {
+    "vendor": "STMicroelectronics",
+    "family": "STM32F4",
+    "part_number": "STM32F407VGT6",
+    "package": "LQFP100",
+    "datasheet_rev": null,
+    "source": null,
+    "verified": false,
+    "value_status": "EXAMPLE_UNVERIFIED",
+    "note": "part_number 仅为示例占位，source 与 datasheet_rev 为空即视为未核实，不得据此放行。"
+  },
+  "pins_mapping": [
+    {
+      "signal": "CAN1_TX",
+      "peripheral": "CAN1",
+      "target_pin": null,
+      "alt_function": null,
+      "elapsed_electrical": {
+        "level_v": null,
+        "drive_ma": null,
+        "external_pullup_ohm": null
+      },
+      "previous_pin": null,
+      "change_kind": "unknown",
+      "source": null,
+      "verified": false,
+      "note": "引脚表每一条都必须回填 target_pin / alt_function / source；缺一即为 PENDING。"
+    },
+    {
+      "signal": "CAN1_RX",
+      "peripheral": "CAN1",
+      "target_pin": null,
+      "alt_function": null,
+      "elapsed_electrical": {
+        "level_v": null,
+        "drive_ma": null,
+        "external_pullup_ohm": null
+      },
+      "previous_pin": null,
+      "change_kind": "unknown",
+      "source": null,
+      "verified": false,
+      "note": null
+    }
+  ],
+  "clock_requirements": {
+    "sysclk_hz": null,
+    "hse_hz": null,
+    "hsi_hz": null,
+    "pll": {
+      "source": null,
+      "m": null,
+      "n": null,
+      "p": null,
+      "q": null,
+      "resulting_sysclk_hz": null
+    },
+    "ahb_prescaler": null,
+    "apb1_prescaler": null,
+    "apb2_prescaler": null,
+    "can_bit_timing": {
+      "baudrate_bps": 500000,
+      "prescaler": null,
+      "bs1_tq": null,
+      "bs2_tq": null,
+      "sjw_tq": null,
+      "sample_point_pct": null,
+      "computed_by": null
+    },
+    "source": null,
+    "verified": false,
+    "note": "所有频率字段必须由 clock_tree 从器件数据计算得出，人工填写视为无效来源。"
+  },
+  "memory_budget": {
+    "flash_bytes": {
+      "capacity": null,
+      "used": null,
+      "headroom": null
+    },
+    "ram_bytes": {
+      "capacity": null,
+      "used": null,
+      "headroom": null
+    },
+    "stack_bytes": {
+      "capacity": null,
+      "used": null
+    },
+    "heap_bytes": {
+      "capacity": null,
+      "used": null
+    },
+    "measured_from": null,
+    "measured_by": null,
+    "verified": false,
+    "note": "used 必须来自真实构建产物的测量（fw_size），不得估算。"
+  },
+  "gate": {
+    "verdict": "PENDING",
+    "blocking_reasons": [
+      "target_mcu_model.source 为空：目标型号未经手册核实",
+      "clock_requirements 输入未填：pll.source、M/N/P、三个分频系数均为空，clock_tree 无法计算",
+      "memory_budget.used 为空：尚无真实 ELF 可测",
+      "devices/stm32f407vgt6.json 的 source.verified=false：器件常数未核实，工具不会签发 PASS"
+    ],
+    "evaluated_by": null,
+    "evaluated_at": null
+  },
+  "old_source": {
+    "kind": "synthetic",
+    "note": "案例 A 的旧硬件描述是手写夹具（F103C8T6）。"
+  }
+}

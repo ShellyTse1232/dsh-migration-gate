@@ -1,0 +1,33 @@
+{
+  "_comment": "由 tools/enet_facts.py 从真实工程网表生成，不是手写。",
+  "_selection": {
+    "component_id": "gge117",
+    "designator": "U5",
+    "pins": 100,
+    "reason": "引脚数最多（100 脚）"
+  },
+  "mcu": {
+    "part_number": "STM32F407VET6TR",
+    "designator": "U5",
+    "vendor": "ST(意法半导体)",
+    "package": null,
+    "package_note": "网表只存封装的 uuid，不含封装名；需另查器件库才能填",
+    "lcsc": "C5269943",
+    "pin_count": 100,
+    "source": null,
+    "device_ref": null
+  },
+  "crystals": [
+    {
+      "designator": "X1",
+      "value": "25MHz ±10ppm 12pF"
+    }
+  ],
+  "_provenance": {
+    "project": "EPOCH-20 主控板（STM32F407VET6，立创 EDA 专业版工程）",
+    "enet_sha256": "e37093a4e59d608d1d0708725d52050c8aa5a010457b022b61de14fa16a1eacc",
+    "generated_by": "tools/enet_facts.py",
+    "note": "网表由客户端 sch_ManufactureData.getNetlistFile('JLCEDA') 导出；工程本体不在仓库内，此处只保留推导结果与摘要。",
+    "kind": "project"
+  }
+}

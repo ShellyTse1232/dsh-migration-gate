@@ -1,0 +1,6 @@
+#!/bin/sh
+# 提交前跑确定性门禁；失败则拒绝提交。
+# 只跑确定性部分（不需要任何 API Key），与 CI 的口径一致。
+set -e
+cd "$(git rev-parse --show-toplevel)"
+python tools/verify.py --skip-models

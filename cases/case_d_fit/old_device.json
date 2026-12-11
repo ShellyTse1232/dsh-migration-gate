@@ -9,5 +9,9 @@
     "device_ref": "devices/stm32f103c8t6.json",
     "board": "hardware/easyduino/STM32F103_Bluepill.kicad_sch",
     "hse_hz": 8000000
+  },
+  "_provenance": {
+    "kind": "synthetic",
+    "note": "手写的旧硬件描述（案例夹具），不是 EDA 导出的板级事实。"
   }
 }

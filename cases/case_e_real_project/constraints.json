@@ -96,5 +96,11 @@
     "blocking_reasons": [],
     "evaluated_by": null,
     "evaluated_at": null
+  },
+  "old_source": {
+    "kind": "project",
+    "project": "EPOCH-20 主控板（STM32F407VET6，立创 EDA 专业版工程）",
+    "enet_sha256": "e37093a4e59d608d1d0708725d52050c8aa5a010457b022b61de14fa16a1eacc",
+    "note": "引用真实工程网表的 sha256；与 old_device._provenance 对齐。"
   }
 }
