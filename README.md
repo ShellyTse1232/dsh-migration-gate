@@ -102,7 +102,7 @@ python tools/run_cases.py
 | D 固件放得下 | 同板同预算，换成 ST 官方 CubeF1 GPIO_IOToggle 的真实构建产物 | `PENDING`（体积判据 `PASS`） | 实测 3,216 B，余量 62,320 B——同一个门禁对另一份固件说行，它不能只会说不 |
 | E 真实工程作为旧硬件 | 旧硬件不是手写文件，而是从**真实立创 EDA 工程**导出的网表推导：主控 U5 = `STM32F407VET6TR`（100 脚）、X1 = 25MHz；目标声明同型号但未按手册核实 | `PENDING`（时钟 `PASS`） | 型号一致但无核实来源 → PENDING；时钟按 F407 族常数照算并通过；无 ELF，体积 PENDING |
 | F 真实工程上的引脚占用冲突 | 同一块真板（U5 = STM32F407VET6TR，**PB8 = I2C1_SCL**）+ 上游真实固件（`1.ioc` 里 CAN1_RX 在 PD0）；约束提议把 CAN1_RX 挪到 PB8 | `FAIL` | 引脚判据：PB8 已被 I2C1_SCL 占用；固件判据：固件里 CAN1_RX 在 PD0、PB8 是 I2C1_SCL。这是本仓库第一次在真实工程上抓住「脚被占了」 |
-| G 真实工程 + 真实固件的正确持平 | 同板同固件，CAN1 保持在 PD0/PD1 | `PENDING`（引脚、固件、时钟 `PASS`） | 三条判据都在真数据上通过；型号未按手册核实、无 ELF，所以总判决仍是 PENDING |
+| G 真实工程 + 真实固件的完整通过 | 同板同固件，CAN1 保持在 PD0/PD1；目标订货码按 DS8626 逐位核实；固件是上游工程经 GCC 移植编译出的真实 ELF | `PASS` | 六道判据全 PASS：引脚、固件、时钟、型号、来源、体积（20,508 B / 512 KB）。这是本仓库第一次在真实工程上给出完整 PASS |
 
 案例 B 的时钟输出（真实运行结果）：
 
@@ -133,6 +133,7 @@ CAN 500000 bps @ 42.000MHz：prescaler=6 BS1=11 BS2=2 SJW=4 → 85.71% 采样点
 | 8 | 结论可复现 | 一条命令跑完单元测试与全部案例，逐案比对预期判决 | 达成：92 项测试通过，7/7 案例的实际判决与预期一致 | `tools/verify.py`、`cases/ACCEPTANCE.md` |
 | 9 | 模型不参与计算 | 判决字段与退出码只来自 `tools/gate.py`；模型只能读工具输出 | 达成：`tools/migrate.py` 的总判决取自门禁结果，模型输出不进 verdict | `tools/migrate.py`、`tools/model_router.py` |
 | 10 | 两家模型都真的被调用过 | 每次调用落盘：请求与响应全文、用量、耗时、prompt 的 SHA-256 | 达成：`runs/` 下有 DeepSeek 与 MiniMax 的逐次记录 | `runs/`、[docs/PARALLEL.md](docs/PARALLEL.md) |
+| 11 | 真实工程完整 PASS | 真实立创工程 + 上游真实固件 + 订货码核实 + 真实 ELF，六道判据全 PASS | 达成：案例 G PASS；ELF 20,508 B / 512 KB；型号按 DS8626 Table 1 / Table 99 逐位核实 | `cases/case_g_real_hold/`、`hardware/epoch20/` |
 
 ## 7. 双模型分工（DeepSeek + MiniMax）
 
@@ -247,6 +248,7 @@ python tools/eda_import.py --sch hardware/easyduino/STM32F103_Bluepill.kicad_sch
 11. **固件适配性只认已支持的声明形态。** 目前支持 CubeMX `.ioc` 和示例固件的 C 引脚表；从其它固件里自动抽引脚不在范围内，抽不到就是 PENDING。
 12. **旧板新鲜度靠 `enet_sha256`。** 手写的旧硬件描述必须显式声明 `old_device._provenance.kind = synthetic`；真实工程必须与 `constraints.old_source.enet_sha256` 对齐，对不上判 FAIL。
 13. **触发器是可选的。** `.githooks/pre-commit` 与 `run.ps1` 已提供；`core.hooksPath` 需要执行一次 `tools/install_hooks.ps1`（本机已设置）。
+14. **案例 G 的 ELF 是 GCC 移植，不是作者 MDK 产物。** 编译清单取自上游 `uvprojx`，startup 与链接脚本换成 GCC 版；没有上板。型号核实的是订货码字符串（DS8626），不是芯片丝印。
 
 ## 11. 依赖核查结论（实测，不是推断）
 

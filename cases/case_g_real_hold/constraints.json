@@ -33,10 +33,28 @@
     "source": "cases/case_e_real_project/old_device.json（真实工程网表 U5）",
     "family": "STM32F407",
     "part_number": "STM32F407VET6TR",
-    "verified": false,
-    "value_status": "FROM_REAL_PROJECT",
+    "verified": true,
+    "value_status": "VERIFIED_AGAINST_DATASHEET",
     "datasheet_rev": "DS8626 Rev 8",
-    "note": "型号来自真实工程网表；尚未按手册逐条核实，故 verified=false。"
+    "note": "订货码逐位按 DS8626 Rev 8 解出：407 = STM32F40xxx；V = 100 pins；E = 512 Kbytes；T = LQFP；6 = −40..85 °C；TR = tape and reel。核实的是订货码字符串，不是板子上芯片的丝印（没有实物）。",
+    "verification": [
+      {
+        "field": "part_number",
+        "value": "STM32F407VET6TR",
+        "doc": "DS8626 Rev 8 (DocID022152), September 2016",
+        "table": "Table 1. Device summary",
+        "page": 2,
+        "quote": "STM32F407xx: STM32F407VG, STM32F407IG, STM32F407ZG, STM32F407VE, STM32F407ZE, STM32F407IE"
+      },
+      {
+        "field": "part_number.decode",
+        "value": "V=100 pins, E=512 Kbytes, T=LQFP, 6=-40..85 C, TR=tape and reel",
+        "doc": "DS8626 Rev 8 (DocID022152), September 2016",
+        "table": "Table 99. Ordering information scheme",
+        "page": 185,
+        "quote": "Pin count V = 100 pins; Flash memory size E = 512 Kbytes of Flash memory; Package T = LQFP; Temperature range 6 = Industrial temperature range, -40 to 85 C.; Options TR = tape and reel"
+      }
+    ]
   },
   "pins_mapping": [
     {
@@ -106,7 +124,7 @@
     "measured_from": null,
     "measured_by": null,
     "verified": false,
-    "note": "本案例不提供固件产物，体积判据应为 PENDING。"
+    "note": "真实 ELF 由 hardware/epoch20/firmware/epoch_main.elf 提供；容量由器件文件给出。"
   },
   "gate": {
     "verdict": null,

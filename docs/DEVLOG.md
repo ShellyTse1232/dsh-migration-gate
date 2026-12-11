@@ -4,6 +4,36 @@
 
 ---
 
+## 2026-12-11 · 真实工程第一次完整 PASS：案例 G
+
+### 做了什么
+
+- 把上游 EPOCH-20 的 CubeMX + MDK 工程用仓库自带的 xPack GCC 移植编译（清单/宏/包含路径取自
+  上游 `1.uvprojx`；startup 换成 CMSIS 的 GCC 版，链接脚本 512 KB / 128 KB），产出真实 ELF。
+  构建脚本与链接脚本随仓库放在 `hardware/epoch20/firmware/build/`。
+- 型号 `STM32F407VET6TR` 按 DS8626 Rev 8 逐位核实：Table 1 p.2（器件在列）、Table 99 p.185
+  （V=100 pins、E=512 KB、T=LQFP、6=−40..85 °C、TR=tape and reel），`verified=true`。
+- 案例 G 从 PENDING 改为 PASS：六道判据全 PASS（型号 / 旧板来源 / 引脚 / 固件 / 时钟 / 体积）。
+
+### 拿什么证明
+
+- `python tools/verify.py --skip-models`：92 项测试通过，7/7 案例与预期一致，案例 G 实际 `PASS`。
+- ELF：`hardware/epoch20/firmware/epoch_main.elf`，SHA-256
+  `8e9d0742769b8694402d0cb6ab9f3cd7263b121bbd6d64041bd3b59a981c52a5`；
+  Flash 20,508 B / 512 KB，RAM 9,984 B（含链接脚本预留 1,536 B 栈堆）。
+- 门禁输出：型号、来源、引脚、固件、时钟、体积六段全 `PASS`。
+
+### 还差什么
+
+- 这是 GCC 移植，不是作者 MDK-ARM 二进制的复现；体积与指令不可能逐字节一致。**没有上板**。
+- 型号核实的是订货码字符串，不是板子上芯片的丝印（没有实物）。
+- 门禁仍不判「已声明的 CAN 采样点是否合规」：作者 6/3/3 的配置采样点是 57.14%，门禁只问
+  「有没有更接近 87.5% 的方案」和「波特率是否自洽」，不会拦这条。
+- `.init_array` / `.fini_array` 带可写标志，`fw_size` 把这 8 字节同时计入 Flash 与 RAM，
+  会报一条「未登记区域」告警；是 newlib 常见现象，不影响判决。
+
+---
+
 ## 2026-12-11 · 判定层补齐：旧板来源、引脚占用、固件适配
 
 ### 做了什么

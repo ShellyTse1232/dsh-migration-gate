@@ -1,19 +1,19 @@
 {
   "title": "案例 G：真实工程 + 真实固件的正确持平路径",
-  "description": "与 F 同一块真板、同一份上游固件，但 CAN1 保持在 PD0/PD1。引脚占用（PD0/PD1 就是旧板上的 CAN_1 网络）、固件适配（1.ioc 里 CAN1 就在 PD0/PD1）、时钟（25MHz HSE）都应 PASS；型号仍未按手册核实、没有 ELF，所以总判决是 PENDING，不是 PASS。",
+  "description": "与 F 同一块真板、同一份上游固件，CAN1 保持在 PD0/PD1。引脚占用（PD0/PD1 就是旧板上的 CAN_1 网络）、固件适配（1.ioc 里 CAN1 就在 PD0/PD1）、时钟（25MHz HSE）、型号（订货码按 DS8626 逐位核实）、体积（GCC 移植的真实固件 20,508 B）全部 PASS。这是本仓库第一次在真实工程上给出完整 PASS。",
   "constraints": "constraints.json",
   "old": "old_device.json",
-  "elf": null,
+  "elf": "../../hardware/epoch20/firmware/epoch_main.elf",
   "device": "../../devices/stm32f407vet6.json",
   "expect": {
-    "verdict": "PENDING",
+    "verdict": "PASS",
     "stages": {
-      "型号一致性": "PENDING",
+      "型号一致性": "PASS",
       "旧板事实来源": "PASS",
       "引脚占用与复用": "PASS",
       "固件适配性": "PASS",
       "时钟与 CAN 位时序": "PASS",
-      "固件体积": "PENDING"
+      "固件体积": "PASS"
     }
   }
 }
